@@ -1,0 +1,215 @@
+{
+  "version": 1,
+  "player": {
+    "sheet": "assets/whip/player.png",
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "anchorX": 64,
+    "anchorY": 88,
+    "animations": {
+      "down": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ]
+      ],
+      "up": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ]
+      ],
+      "left": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          2
+        ]
+      ],
+      "right": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          3
+        ]
+      ]
+    },
+    "crackFrame": 2
+  },
+  "spark": {
+    "sheet": "assets/whip/spark.png",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "anchorX": 16,
+    "anchorY": 16,
+    "frames": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        0
+      ]
+    ]
+  },
+  "overlays": {
+    "zzz": {
+      "sheet": "assets/whip/overlays.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "anchorX": 16,
+      "anchorY": 32,
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    "phone": {
+      "sheet": "assets/whip/overlays.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "anchorX": 16,
+      "anchorY": 32,
+      "frames": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    "slacking": {
+      "sheet": "assets/whip/overlays.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "anchorX": 16,
+      "anchorY": 32,
+      "frames": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ]
+      ]
+    },
+    "startled": {
+      "sheet": "assets/whip/overlays.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "anchorX": 16,
+      "anchorY": 32,
+      "frames": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          3
+        ]
+      ]
+    },
+    "annoyed": {
+      "sheet": "assets/whip/overlays.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "anchorX": 16,
+      "anchorY": 32,
+      "frames": [
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          4
+        ]
+      ]
+    },
+    "hustle": {
+      "sheet": "assets/whip/overlays.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "anchorX": 16,
+      "anchorY": 32,
+      "frames": [
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          5
+        ]
+      ]
+    }
+  },
+  "button": "assets/whip/button.png"
+}

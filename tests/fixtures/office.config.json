@@ -1,0 +1,401 @@
+{
+  "officeName": "Test Office",
+  "owner": {
+    "name": "Owner",
+    "sprite": "owner"
+  },
+  "github": {
+    "owner": "example-owner",
+    "defaultRepos": [
+      "*"
+    ]
+  },
+  "coworkers": [
+    {
+      "id": "ada",
+      "name": "Ada",
+      "role": "Coworker Ada",
+      "bio": "Ada looks after a corner of the sample office.",
+      "sprite": "worker-01",
+      "zone": "boss",
+      "repos": [],
+      "aliases": [
+        "ada"
+      ]
+    },
+    {
+      "id": "byte",
+      "name": "Byte",
+      "role": "Coworker Byte",
+      "bio": "Byte looks after a corner of the sample office.",
+      "sprite": "worker-02",
+      "zone": "dev",
+      "repos": [
+        "widget-app",
+        "office",
+        "side-project",
+        "drive",
+        "remy",
+        "maze-runner",
+        "tower-climb",
+        "HoopToss"
+      ],
+      "aliases": [
+        "byte",
+        "bytebot",
+        "Byte Bot"
+      ]
+    },
+    {
+      "id": "nova",
+      "name": "Nova",
+      "role": "Coworker Nova",
+      "bio": "Nova looks after a corner of the sample office.",
+      "sprite": "worker-03",
+      "zone": "dev",
+      "repos": [
+        "color-study",
+        "juno",
+        "paper-birds",
+        "line-art",
+        "pixel-galaxy",
+        "shot-sim",
+        "art-portal"
+      ],
+      "aliases": [
+        "nova",
+        "supernova",
+        "Super Nova"
+      ]
+    },
+    {
+      "id": "chip",
+      "name": "Chip",
+      "role": "Coworker Chip",
+      "bio": "Chip looks after a corner of the sample office.",
+      "sprite": "worker-04",
+      "zone": "dev",
+      "repos": [],
+      "aliases": [
+        "chip"
+      ]
+    },
+    {
+      "id": "pixel",
+      "name": "Pixel",
+      "role": "Coworker Pixel",
+      "bio": "Pixel looks after a corner of the sample office.",
+      "sprite": "worker-05",
+      "zone": "dev",
+      "repos": [],
+      "aliases": [
+        "pixel",
+        "pxbot",
+        "px-bot"
+      ]
+    },
+    {
+      "id": "sage",
+      "name": "Sage",
+      "role": "Coworker Sage",
+      "bio": "Sage looks after a corner of the sample office.",
+      "sprite": "worker-06",
+      "zone": "dev",
+      "repos": [],
+      "aliases": [
+        "sage"
+      ]
+    },
+    {
+      "id": "echo",
+      "name": "Echo",
+      "role": "Coworker Echo",
+      "bio": "Echo looks after a corner of the sample office.",
+      "sprite": "worker-07",
+      "zone": "dev",
+      "repos": [],
+      "aliases": [
+        "echo"
+      ]
+    },
+    {
+      "id": "juno",
+      "name": "Juno",
+      "role": "Coworker Juno",
+      "bio": "Juno looks after a corner of the sample office.",
+      "sprite": "worker-08",
+      "zone": "dev",
+      "repos": [],
+      "aliases": [
+        "juno"
+      ]
+    },
+    {
+      "id": "kit",
+      "name": "Kit",
+      "role": "Coworker Kit",
+      "bio": "Kit looks after a corner of the sample office.",
+      "sprite": "worker-09",
+      "zone": "dev",
+      "repos": [],
+      "aliases": [
+        "kit"
+      ]
+    },
+    {
+      "id": "lumen",
+      "name": "Lumen",
+      "role": "Coworker Lumen",
+      "bio": "Lumen looks after a corner of the sample office.",
+      "sprite": "worker-10",
+      "zone": "gamelab",
+      "repos": [],
+      "aliases": [
+        "lumen"
+      ]
+    },
+    {
+      "id": "milo",
+      "name": "Milo",
+      "role": "Coworker Milo",
+      "bio": "Milo looks after a corner of the sample office.",
+      "sprite": "worker-11",
+      "zone": "gamelab",
+      "repos": [],
+      "aliases": [
+        "milo"
+      ]
+    },
+    {
+      "id": "nico",
+      "name": "Nico",
+      "role": "Coworker Nico",
+      "bio": "Nico looks after a corner of the sample office.",
+      "sprite": "worker-12",
+      "zone": "gamelab",
+      "repos": [],
+      "aliases": [
+        "nico"
+      ]
+    },
+    {
+      "id": "orin",
+      "name": "Orin",
+      "role": "Coworker Orin",
+      "bio": "Orin looks after a corner of the sample office.",
+      "sprite": "worker-01",
+      "zone": "gamelab",
+      "repos": [],
+      "aliases": [
+        "orin"
+      ]
+    },
+    {
+      "id": "pip",
+      "name": "Pip",
+      "role": "Coworker Pip",
+      "bio": "Pip looks after a corner of the sample office.",
+      "sprite": "worker-02",
+      "zone": "gamelab",
+      "repos": [],
+      "aliases": [
+        "pip"
+      ]
+    },
+    {
+      "id": "quill",
+      "name": "Quill",
+      "role": "Coworker Quill",
+      "bio": "Quill looks after a corner of the sample office.",
+      "sprite": "worker-03",
+      "zone": "gamelab",
+      "repos": [],
+      "aliases": [
+        "quill"
+      ]
+    },
+    {
+      "id": "remy",
+      "name": "Remy",
+      "role": "Coworker Remy",
+      "bio": "Remy looks after a corner of the sample office.",
+      "sprite": "worker-04",
+      "zone": "gamelab",
+      "repos": [],
+      "aliases": [
+        "remy"
+      ]
+    },
+    {
+      "id": "sol",
+      "name": "Sol",
+      "role": "Coworker Sol",
+      "bio": "Sol looks after a corner of the sample office.",
+      "sprite": "worker-05",
+      "zone": "gamelab",
+      "repos": [],
+      "aliases": [
+        "sol"
+      ]
+    },
+    {
+      "id": "tess",
+      "name": "Tess",
+      "role": "Coworker Tess",
+      "bio": "Tess looks after a corner of the sample office.",
+      "sprite": "worker-06",
+      "zone": "ops",
+      "repos": [],
+      "aliases": [
+        "tess"
+      ]
+    },
+    {
+      "id": "uma",
+      "name": "Uma",
+      "role": "Coworker Uma",
+      "bio": "Uma looks after a corner of the sample office.",
+      "sprite": "worker-07",
+      "zone": "ops",
+      "repos": [],
+      "aliases": [
+        "uma"
+      ]
+    },
+    {
+      "id": "vic",
+      "name": "Vic",
+      "role": "Coworker Vic",
+      "bio": "Vic looks after a corner of the sample office.",
+      "sprite": "worker-08",
+      "zone": "ops",
+      "repos": [],
+      "aliases": [
+        "vic"
+      ]
+    },
+    {
+      "id": "wren",
+      "name": "Wren",
+      "role": "Coworker Wren",
+      "bio": "Wren looks after a corner of the sample office.",
+      "sprite": "worker-09",
+      "zone": "ops",
+      "repos": [],
+      "aliases": [
+        "wren"
+      ]
+    },
+    {
+      "id": "xan",
+      "name": "Xan",
+      "role": "Coworker Xan",
+      "bio": "Xan looks after a corner of the sample office.",
+      "sprite": "worker-10",
+      "zone": "media",
+      "repos": [],
+      "aliases": [
+        "xan"
+      ]
+    },
+    {
+      "id": "yui",
+      "name": "Yui",
+      "role": "Coworker Yui",
+      "bio": "Yui looks after a corner of the sample office.",
+      "sprite": "worker-11",
+      "zone": "media",
+      "repos": [],
+      "aliases": [
+        "yui"
+      ]
+    },
+    {
+      "id": "zed",
+      "name": "Zed",
+      "role": "Coworker Zed",
+      "bio": "Zed looks after a corner of the sample office.",
+      "sprite": "worker-12",
+      "zone": "media",
+      "repos": [],
+      "aliases": [
+        "zed"
+      ]
+    },
+    {
+      "id": "bram",
+      "name": "Bram",
+      "role": "Coworker Bram",
+      "bio": "Bram looks after a corner of the sample office.",
+      "sprite": "worker-01",
+      "zone": "media",
+      "repos": [],
+      "aliases": [
+        "bram"
+      ]
+    },
+    {
+      "id": "cleo",
+      "name": "Cleo",
+      "role": "Coworker Cleo",
+      "bio": "Cleo looks after a corner of the sample office.",
+      "sprite": "worker-02",
+      "zone": "server",
+      "repos": [],
+      "aliases": [
+        "cleo",
+        "C.L.E.O."
+      ]
+    },
+    {
+      "id": "dot",
+      "name": "Dot",
+      "role": "Coworker Dot",
+      "bio": "Dot looks after a corner of the sample office.",
+      "sprite": "worker-03",
+      "zone": "server",
+      "repos": [],
+      "aliases": [
+        "dot"
+      ]
+    },
+    {
+      "id": "finn",
+      "name": "Finn",
+      "role": "Coworker Finn",
+      "bio": "Finn looks after a corner of the sample office.",
+      "sprite": "worker-04",
+      "zone": "server",
+      "repos": [],
+      "aliases": [
+        "finn"
+      ]
+    },
+    {
+      "id": "gigi",
+      "name": "Gigi",
+      "role": "Coworker Gigi",
+      "bio": "Gigi looks after a corner of the sample office.",
+      "sprite": "worker-05",
+      "zone": "server",
+      "repos": [],
+      "aliases": [
+        "gigi",
+        "g-g"
+      ]
+    },
+    {
+      "id": "hal",
+      "name": "Hal",
+      "role": "Coworker Hal",
+      "bio": "Hal looks after a corner of the sample office.",
+      "sprite": "worker-06",
+      "zone": "server",
+      "repos": [],
+      "aliases": [
+        "hal",
+        "h"
+      ]
+    }
+  ]
+}

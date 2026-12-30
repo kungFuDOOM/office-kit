@@ -1,0 +1,6772 @@
+{
+ "version": 1,
+ "tileSize": 32,
+ "startMap": "lobby",
+ "characters": {
+  "owner": {
+   "sheet": "assets/characters/owner.png",
+   "portrait": "assets/portraits/owner.png",
+   "frameWidth": 48,
+   "frameHeight": 48,
+   "anchorX": 24,
+   "anchorY": 46,
+   "animations": {
+    "idle": {
+     "down": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "up": [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "left": [
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "right": [
+      [
+       0,
+       3
+      ],
+      [
+       1,
+       3
+      ]
+     ]
+    },
+    "walk": {
+     "down": [
+      [
+       2,
+       0
+      ],
+      [
+       3,
+       0
+      ],
+      [
+       4,
+       0
+      ],
+      [
+       5,
+       0
+      ]
+     ],
+     "up": [
+      [
+       2,
+       1
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       5,
+       1
+      ]
+     ],
+     "left": [
+      [
+       2,
+       2
+      ],
+      [
+       3,
+       2
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       5,
+       2
+      ]
+     ],
+     "right": [
+      [
+       2,
+       3
+      ],
+      [
+       3,
+       3
+      ],
+      [
+       4,
+       3
+      ],
+      [
+       5,
+       3
+      ]
+     ]
+    }
+   }
+  },
+  "worker-01": {
+   "sheet": "assets/characters/worker-01.png",
+   "portrait": "assets/portraits/worker-01.png",
+   "frameWidth": 48,
+   "frameHeight": 48,
+   "anchorX": 24,
+   "anchorY": 46,
+   "animations": {
+    "idle": {
+     "down": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "up": [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "left": [
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "right": [
+      [
+       0,
+       3
+      ],
+      [
+       1,
+       3
+      ]
+     ]
+    },
+    "walk": {
+     "down": [
+      [
+       2,
+       0
+      ],
+      [
+       3,
+       0
+      ],
+      [
+       4,
+       0
+      ],
+      [
+       5,
+       0
+      ]
+     ],
+     "up": [
+      [
+       2,
+       1
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       5,
+       1
+      ]
+     ],
+     "left": [
+      [
+       2,
+       2
+      ],
+      [
+       3,
+       2
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       5,
+       2
+      ]
+     ],
+     "right": [
+      [
+       2,
+       3
+      ],
+      [
+       3,
+       3
+      ],
+      [
+       4,
+       3
+      ],
+      [
+       5,
+       3
+      ]
+     ]
+    }
+   }
+  },
+  "worker-02": {
+   "sheet": "assets/characters/worker-02.png",
+   "portrait": "assets/portraits/worker-02.png",
+   "frameWidth": 48,
+   "frameHeight": 48,
+   "anchorX": 24,
+   "anchorY": 46,
+   "animations": {
+    "idle": {
+     "down": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "up": [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "left": [
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "right": [
+      [
+       0,
+       3
+      ],
+      [
+       1,
+       3
+      ]
+     ]
+    },
+    "walk": {
+     "down": [
+      [
+       2,
+       0
+      ],
+      [
+       3,
+       0
+      ],
+      [
+       4,
+       0
+      ],
+      [
+       5,
+       0
+      ]
+     ],
+     "up": [
+      [
+       2,
+       1
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       5,
+       1
+      ]
+     ],
+     "left": [
+      [
+       2,
+       2
+      ],
+      [
+       3,
+       2
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       5,
+       2
+      ]
+     ],
+     "right": [
+      [
+       2,
+       3
+      ],
+      [
+       3,
+       3
+      ],
+      [
+       4,
+       3
+      ],
+      [
+       5,
+       3
+      ]
+     ]
+    }
+   }
+  },
+  "worker-03": {
+   "sheet": "assets/characters/worker-03.png",
+   "portrait": "assets/portraits/worker-03.png",
+   "frameWidth": 48,
+   "frameHeight": 48,
+   "anchorX": 24,
+   "anchorY": 46,
+   "animations": {
+    "idle": {
+     "down": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "up": [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "left": [
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "right": [
+      [
+       0,
+       3
+      ],
+      [
+       1,
+       3
+      ]
+     ]
+    },
+    "walk": {
+     "down": [
+      [
+       2,
+       0
+      ],
+      [
+       3,
+       0
+      ],
+      [
+       4,
+       0
+      ],
+      [
+       5,
+       0
+      ]
+     ],
+     "up": [
+      [
+       2,
+       1
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       5,
+       1
+      ]
+     ],
+     "left": [
+      [
+       2,
+       2
+      ],
+      [
+       3,
+       2
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       5,
+       2
+      ]
+     ],
+     "right": [
+      [
+       2,
+       3
+      ],
+      [
+       3,
+       3
+      ],
+      [
+       4,
+       3
+      ],
+      [
+       5,
+       3
+      ]
+     ]
+    }
+   }
+  },
+  "worker-04": {
+   "sheet": "assets/characters/worker-04.png",
+   "portrait": "assets/portraits/worker-04.png",
+   "frameWidth": 48,
+   "frameHeight": 48,
+   "anchorX": 24,
+   "anchorY": 46,
+   "animations": {
+    "idle": {
+     "down": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "up": [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "left": [
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "right": [
+      [
+       0,
+       3
+      ],
+      [
+       1,
+       3
+      ]
+     ]
+    },
+    "walk": {
+     "down": [
+      [
+       2,
+       0
+      ],
+      [
+       3,
+       0
+      ],
+      [
+       4,
+       0
+      ],
+      [
+       5,
+       0
+      ]
+     ],
+     "up": [
+      [
+       2,
+       1
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       5,
+       1
+      ]
+     ],
+     "left": [
+      [
+       2,
+       2
+      ],
+      [
+       3,
+       2
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       5,
+       2
+      ]
+     ],
+     "right": [
+      [
+       2,
+       3
+      ],
+      [
+       3,
+       3
+      ],
+      [
+       4,
+       3
+      ],
+      [
+       5,
+       3
+      ]
+     ]
+    }
+   }
+  },
+  "worker-05": {
+   "sheet": "assets/characters/worker-05.png",
+   "portrait": "assets/portraits/worker-05.png",
+   "frameWidth": 48,
+   "frameHeight": 48,
+   "anchorX": 24,
+   "anchorY": 46,
+   "animations": {
+    "idle": {
+     "down": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "up": [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "left": [
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "right": [
+      [
+       0,
+       3
+      ],
+      [
+       1,
+       3
+      ]
+     ]
+    },
+    "walk": {
+     "down": [
+      [
+       2,
+       0
+      ],
+      [
+       3,
+       0
+      ],
+      [
+       4,
+       0
+      ],
+      [
+       5,
+       0
+      ]
+     ],
+     "up": [
+      [
+       2,
+       1
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       5,
+       1
+      ]
+     ],
+     "left": [
+      [
+       2,
+       2
+      ],
+      [
+       3,
+       2
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       5,
+       2
+      ]
+     ],
+     "right": [
+      [
+       2,
+       3
+      ],
+      [
+       3,
+       3
+      ],
+      [
+       4,
+       3
+      ],
+      [
+       5,
+       3
+      ]
+     ]
+    }
+   }
+  },
+  "worker-06": {
+   "sheet": "assets/characters/worker-06.png",
+   "portrait": "assets/portraits/worker-06.png",
+   "frameWidth": 48,
+   "frameHeight": 48,
+   "anchorX": 24,
+   "anchorY": 46,
+   "animations": {
+    "idle": {
+     "down": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "up": [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "left": [
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "right": [
+      [
+       0,
+       3
+      ],
+      [
+       1,
+       3
+      ]
+     ]
+    },
+    "walk": {
+     "down": [
+      [
+       2,
+       0
+      ],
+      [
+       3,
+       0
+      ],
+      [
+       4,
+       0
+      ],
+      [
+       5,
+       0
+      ]
+     ],
+     "up": [
+      [
+       2,
+       1
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       5,
+       1
+      ]
+     ],
+     "left": [
+      [
+       2,
+       2
+      ],
+      [
+       3,
+       2
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       5,
+       2
+      ]
+     ],
+     "right": [
+      [
+       2,
+       3
+      ],
+      [
+       3,
+       3
+      ],
+      [
+       4,
+       3
+      ],
+      [
+       5,
+       3
+      ]
+     ]
+    }
+   }
+  },
+  "worker-07": {
+   "sheet": "assets/characters/worker-07.png",
+   "portrait": "assets/portraits/worker-07.png",
+   "frameWidth": 48,
+   "frameHeight": 48,
+   "anchorX": 24,
+   "anchorY": 46,
+   "animations": {
+    "idle": {
+     "down": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "up": [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "left": [
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "right": [
+      [
+       0,
+       3
+      ],
+      [
+       1,
+       3
+      ]
+     ]
+    },
+    "walk": {
+     "down": [
+      [
+       2,
+       0
+      ],
+      [
+       3,
+       0
+      ],
+      [
+       4,
+       0
+      ],
+      [
+       5,
+       0
+      ]
+     ],
+     "up": [
+      [
+       2,
+       1
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       5,
+       1
+      ]
+     ],
+     "left": [
+      [
+       2,
+       2
+      ],
+      [
+       3,
+       2
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       5,
+       2
+      ]
+     ],
+     "right": [
+      [
+       2,
+       3
+      ],
+      [
+       3,
+       3
+      ],
+      [
+       4,
+       3
+      ],
+      [
+       5,
+       3
+      ]
+     ]
+    }
+   }
+  },
+  "worker-08": {
+   "sheet": "assets/characters/worker-08.png",
+   "portrait": "assets/portraits/worker-08.png",
+   "frameWidth": 48,
+   "frameHeight": 48,
+   "anchorX": 24,
+   "anchorY": 46,
+   "animations": {
+    "idle": {
+     "down": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "up": [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "left": [
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "right": [
+      [
+       0,
+       3
+      ],
+      [
+       1,
+       3
+      ]
+     ]
+    },
+    "walk": {
+     "down": [
+      [
+       2,
+       0
+      ],
+      [
+       3,
+       0
+      ],
+      [
+       4,
+       0
+      ],
+      [
+       5,
+       0
+      ]
+     ],
+     "up": [
+      [
+       2,
+       1
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       5,
+       1
+      ]
+     ],
+     "left": [
+      [
+       2,
+       2
+      ],
+      [
+       3,
+       2
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       5,
+       2
+      ]
+     ],
+     "right": [
+      [
+       2,
+       3
+      ],
+      [
+       3,
+       3
+      ],
+      [
+       4,
+       3
+      ],
+      [
+       5,
+       3
+      ]
+     ]
+    }
+   }
+  },
+  "worker-09": {
+   "sheet": "assets/characters/worker-09.png",
+   "portrait": "assets/portraits/worker-09.png",
+   "frameWidth": 48,
+   "frameHeight": 48,
+   "anchorX": 24,
+   "anchorY": 46,
+   "animations": {
+    "idle": {
+     "down": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "up": [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "left": [
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "right": [
+      [
+       0,
+       3
+      ],
+      [
+       1,
+       3
+      ]
+     ]
+    },
+    "walk": {
+     "down": [
+      [
+       2,
+       0
+      ],
+      [
+       3,
+       0
+      ],
+      [
+       4,
+       0
+      ],
+      [
+       5,
+       0
+      ]
+     ],
+     "up": [
+      [
+       2,
+       1
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       5,
+       1
+      ]
+     ],
+     "left": [
+      [
+       2,
+       2
+      ],
+      [
+       3,
+       2
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       5,
+       2
+      ]
+     ],
+     "right": [
+      [
+       2,
+       3
+      ],
+      [
+       3,
+       3
+      ],
+      [
+       4,
+       3
+      ],
+      [
+       5,
+       3
+      ]
+     ]
+    }
+   }
+  },
+  "worker-10": {
+   "sheet": "assets/characters/worker-10.png",
+   "portrait": "assets/portraits/worker-10.png",
+   "frameWidth": 48,
+   "frameHeight": 48,
+   "anchorX": 24,
+   "anchorY": 46,
+   "animations": {
+    "idle": {
+     "down": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "up": [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "left": [
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "right": [
+      [
+       0,
+       3
+      ],
+      [
+       1,
+       3
+      ]
+     ]
+    },
+    "walk": {
+     "down": [
+      [
+       2,
+       0
+      ],
+      [
+       3,
+       0
+      ],
+      [
+       4,
+       0
+      ],
+      [
+       5,
+       0
+      ]
+     ],
+     "up": [
+      [
+       2,
+       1
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       5,
+       1
+      ]
+     ],
+     "left": [
+      [
+       2,
+       2
+      ],
+      [
+       3,
+       2
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       5,
+       2
+      ]
+     ],
+     "right": [
+      [
+       2,
+       3
+      ],
+      [
+       3,
+       3
+      ],
+      [
+       4,
+       3
+      ],
+      [
+       5,
+       3
+      ]
+     ]
+    }
+   }
+  },
+  "worker-11": {
+   "sheet": "assets/characters/worker-11.png",
+   "portrait": "assets/portraits/worker-11.png",
+   "frameWidth": 48,
+   "frameHeight": 48,
+   "anchorX": 24,
+   "anchorY": 46,
+   "animations": {
+    "idle": {
+     "down": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "up": [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "left": [
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "right": [
+      [
+       0,
+       3
+      ],
+      [
+       1,
+       3
+      ]
+     ]
+    },
+    "walk": {
+     "down": [
+      [
+       2,
+       0
+      ],
+      [
+       3,
+       0
+      ],
+      [
+       4,
+       0
+      ],
+      [
+       5,
+       0
+      ]
+     ],
+     "up": [
+      [
+       2,
+       1
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       5,
+       1
+      ]
+     ],
+     "left": [
+      [
+       2,
+       2
+      ],
+      [
+       3,
+       2
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       5,
+       2
+      ]
+     ],
+     "right": [
+      [
+       2,
+       3
+      ],
+      [
+       3,
+       3
+      ],
+      [
+       4,
+       3
+      ],
+      [
+       5,
+       3
+      ]
+     ]
+    }
+   }
+  },
+  "worker-12": {
+   "sheet": "assets/characters/worker-12.png",
+   "portrait": "assets/portraits/worker-12.png",
+   "frameWidth": 48,
+   "frameHeight": 48,
+   "anchorX": 24,
+   "anchorY": 46,
+   "animations": {
+    "idle": {
+     "down": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "up": [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "left": [
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "right": [
+      [
+       0,
+       3
+      ],
+      [
+       1,
+       3
+      ]
+     ]
+    },
+    "walk": {
+     "down": [
+      [
+       2,
+       0
+      ],
+      [
+       3,
+       0
+      ],
+      [
+       4,
+       0
+      ],
+      [
+       5,
+       0
+      ]
+     ],
+     "up": [
+      [
+       2,
+       1
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       5,
+       1
+      ]
+     ],
+     "left": [
+      [
+       2,
+       2
+      ],
+      [
+       3,
+       2
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       5,
+       2
+      ]
+     ],
+     "right": [
+      [
+       2,
+       3
+      ],
+      [
+       3,
+       3
+      ],
+      [
+       4,
+       3
+      ],
+      [
+       5,
+       3
+      ]
+     ]
+    }
+   }
+  }
+ },
+ "tiles": {
+  "floor_oak": {
+   "image": "assets/tiles/floor_oak.png",
+   "solid": false
+  },
+  "floor_oak_alt": {
+   "image": "assets/tiles/floor_oak_alt.png",
+   "solid": false
+  },
+  "floor_dev_wood": {
+   "image": "assets/tiles/floor_dev_wood.png",
+   "solid": false
+  },
+  "floor_dev_carpet": {
+   "image": "assets/tiles/floor_dev_carpet.png",
+   "solid": false
+  },
+  "floor_server_grate": {
+   "image": "assets/tiles/floor_server_grate.png",
+   "solid": false
+  },
+  "floor_mahogany": {
+   "image": "assets/tiles/floor_mahogany.png",
+   "solid": false
+  },
+  "floor_mahogany_alt": {
+   "image": "assets/tiles/floor_mahogany_alt.png",
+   "solid": false
+  },
+  "floor_cafe_tile": {
+   "image": "assets/tiles/floor_cafe_tile.png",
+   "solid": false
+  },
+  "door_mat_warm": {
+   "image": "assets/tiles/door_mat_warm.png",
+   "solid": false
+  },
+  "door_mat_tech": {
+   "image": "assets/tiles/door_mat_tech.png",
+   "solid": false
+  },
+  "wall_warm_top": {
+   "image": "assets/tiles/wall_warm_top.png",
+   "solid": true
+  },
+  "wall_warm_bot": {
+   "image": "assets/tiles/wall_warm_bot.png",
+   "solid": true
+  },
+  "wall_warm_cap": {
+   "image": "assets/tiles/wall_warm_cap.png",
+   "solid": true
+  },
+  "win_warm_top": {
+   "image": "assets/tiles/win_warm_top.png",
+   "solid": true
+  },
+  "win_warm_bot": {
+   "image": "assets/tiles/win_warm_bot.png",
+   "solid": true
+  },
+  "door_header_warm": {
+   "image": "assets/tiles/door_header_warm.png",
+   "solid": true
+  },
+  "wall_dev_top": {
+   "image": "assets/tiles/wall_dev_top.png",
+   "solid": true
+  },
+  "wall_dev_bot": {
+   "image": "assets/tiles/wall_dev_bot.png",
+   "solid": true
+  },
+  "wall_dev_cap": {
+   "image": "assets/tiles/wall_dev_cap.png",
+   "solid": true
+  },
+  "win_dev_top": {
+   "image": "assets/tiles/win_dev_top.png",
+   "solid": true
+  },
+  "win_dev_bot": {
+   "image": "assets/tiles/win_dev_bot.png",
+   "solid": true
+  },
+  "wall_boss_top": {
+   "image": "assets/tiles/wall_boss_top.png",
+   "solid": true
+  },
+  "wall_boss_bot": {
+   "image": "assets/tiles/wall_boss_bot.png",
+   "solid": true
+  },
+  "wall_boss_cap": {
+   "image": "assets/tiles/wall_boss_cap.png",
+   "solid": true
+  },
+  "win_boss_top": {
+   "image": "assets/tiles/win_boss_top.png",
+   "solid": true
+  },
+  "win_boss_bot": {
+   "image": "assets/tiles/win_boss_bot.png",
+   "solid": true
+  },
+  "ov_shadow_top": {
+   "image": "assets/tiles/ov_shadow_top.png",
+   "solid": false
+  },
+  "ov_shadow_left": {
+   "image": "assets/tiles/ov_shadow_left.png",
+   "solid": false
+  },
+  "ov_sunbeam": {
+   "image": "assets/tiles/ov_sunbeam.png",
+   "solid": false
+  },
+  "ov_arrow_n": {
+   "image": "assets/tiles/ov_arrow_n.png",
+   "solid": false
+  },
+  "ov_arrow_s": {
+   "image": "assets/tiles/ov_arrow_s.png",
+   "solid": false
+  },
+  "ov_arrow_e": {
+   "image": "assets/tiles/ov_arrow_e.png",
+   "solid": false
+  },
+  "ov_arrow_w": {
+   "image": "assets/tiles/ov_arrow_w.png",
+   "solid": false
+  }
+ },
+ "props": {
+  "rug_lobby": {
+   "image": "assets/props/rug_lobby.png",
+   "width": 192,
+   "height": 96,
+   "anchorX": 96,
+   "anchorY": 48
+  },
+  "rug_runner_v": {
+   "image": "assets/props/rug_runner_v.png",
+   "width": 64,
+   "height": 96,
+   "anchorX": 32,
+   "anchorY": 48
+  },
+  "rug_boss": {
+   "image": "assets/props/rug_boss.png",
+   "width": 192,
+   "height": 112,
+   "anchorX": 96,
+   "anchorY": 56
+  },
+  "rug_lounge": {
+   "image": "assets/props/rug_lounge.png",
+   "width": 128,
+   "height": 80,
+   "anchorX": 64,
+   "anchorY": 40
+  },
+  "rug_dev": {
+   "image": "assets/props/rug_dev.png",
+   "width": 128,
+   "height": 80,
+   "anchorX": 64,
+   "anchorY": 40
+  },
+  "cable_mat_h": {
+   "image": "assets/props/cable_mat_h.png",
+   "width": 96,
+   "height": 32,
+   "anchorX": 48,
+   "anchorY": 16
+  },
+  "cable_mat_v": {
+   "image": "assets/props/cable_mat_v.png",
+   "width": 32,
+   "height": 96,
+   "anchorX": 16,
+   "anchorY": 48
+  },
+  "reception_desk": {
+   "image": "assets/props/reception_desk.png",
+   "width": 128,
+   "height": 56,
+   "anchorX": 64,
+   "anchorY": 50
+  },
+  "exec_desk": {
+   "image": "assets/props/exec_desk.png",
+   "width": 128,
+   "height": 56,
+   "anchorX": 64,
+   "anchorY": 50
+  },
+  "sec_console": {
+   "image": "assets/props/sec_console.png",
+   "width": 96,
+   "height": 56,
+   "anchorX": 48,
+   "anchorY": 50
+  },
+  "dev_desk_code": {
+   "image": "assets/props/dev_desk_code.png",
+   "width": 64,
+   "height": 52,
+   "anchorX": 32,
+   "anchorY": 46
+  },
+  "dev_desk_art": {
+   "image": "assets/props/dev_desk_art.png",
+   "width": 64,
+   "height": 52,
+   "anchorX": 32,
+   "anchorY": 46
+  },
+  "dev_desk_print": {
+   "image": "assets/props/dev_desk_print.png",
+   "width": 64,
+   "height": 52,
+   "anchorX": 32,
+   "anchorY": 46
+  },
+  "dev_desk_extra": {
+   "image": "assets/props/dev_desk_extra.png",
+   "width": 64,
+   "height": 52,
+   "anchorX": 32,
+   "anchorY": 46
+  },
+  "bookkeeper_desk": {
+   "image": "assets/props/bookkeeper_desk.png",
+   "width": 64,
+   "height": 52,
+   "anchorX": 32,
+   "anchorY": 46
+  },
+  "qa_bench": {
+   "image": "assets/props/qa_bench.png",
+   "width": 64,
+   "height": 52,
+   "anchorX": 32,
+   "anchorY": 46
+  },
+  "chair_n": {
+   "image": "assets/props/chair_n.png",
+   "width": 32,
+   "height": 36,
+   "anchorX": 16,
+   "anchorY": 31
+  },
+  "chair_s": {
+   "image": "assets/props/chair_s.png",
+   "width": 32,
+   "height": 36,
+   "anchorX": 16,
+   "anchorY": 31
+  },
+  "chair_warm": {
+   "image": "assets/props/chair_warm.png",
+   "width": 32,
+   "height": 36,
+   "anchorX": 16,
+   "anchorY": 31
+  },
+  "sofa_warm": {
+   "image": "assets/props/sofa_warm.png",
+   "width": 96,
+   "height": 48,
+   "anchorX": 48,
+   "anchorY": 42
+  },
+  "sofa_teal": {
+   "image": "assets/props/sofa_teal.png",
+   "width": 96,
+   "height": 48,
+   "anchorX": 48,
+   "anchorY": 42
+  },
+  "armchair_leather": {
+   "image": "assets/props/armchair_leather.png",
+   "width": 40,
+   "height": 44,
+   "anchorX": 20,
+   "anchorY": 38
+  },
+  "coffee_table": {
+   "image": "assets/props/coffee_table.png",
+   "width": 64,
+   "height": 36,
+   "anchorX": 32,
+   "anchorY": 31
+  },
+  "bookshelf_oak": {
+   "image": "assets/props/bookshelf_oak.png",
+   "width": 64,
+   "height": 68,
+   "anchorX": 32,
+   "anchorY": 62
+  },
+  "bookshelf_mahogany": {
+   "image": "assets/props/bookshelf_mahogany.png",
+   "width": 64,
+   "height": 68,
+   "anchorX": 32,
+   "anchorY": 62
+  },
+  "trophy_case": {
+   "image": "assets/props/trophy_case.png",
+   "width": 64,
+   "height": 68,
+   "anchorX": 32,
+   "anchorY": 62
+  },
+  "filing_cabinet": {
+   "image": "assets/props/filing_cabinet.png",
+   "width": 32,
+   "height": 52,
+   "anchorX": 16,
+   "anchorY": 46
+  },
+  "office_safe": {
+   "image": "assets/props/office_safe.png",
+   "width": 48,
+   "height": 52,
+   "anchorX": 24,
+   "anchorY": 46
+  },
+  "brass_globe": {
+   "image": "assets/props/brass_globe.png",
+   "width": 32,
+   "height": 48,
+   "anchorX": 16,
+   "anchorY": 42
+  },
+  "printer_station": {
+   "image": "assets/props/printer_station.png",
+   "width": 64,
+   "height": 56,
+   "anchorX": 32,
+   "anchorY": 50
+  },
+  "camera_rig": {
+   "image": "assets/props/camera_rig.png",
+   "width": 40,
+   "height": 56,
+   "anchorX": 20,
+   "anchorY": 50
+  },
+  "studio_light": {
+   "image": "assets/props/studio_light.png",
+   "width": 32,
+   "height": 56,
+   "anchorX": 16,
+   "anchorY": 50
+  },
+  "art_easel": {
+   "image": "assets/props/art_easel.png",
+   "width": 40,
+   "height": 56,
+   "anchorX": 20,
+   "anchorY": 50
+  },
+  "server_rack_a": {
+   "image": "assets/props/server_rack_a.png",
+   "width": 48,
+   "height": 72,
+   "anchorX": 24,
+   "anchorY": 66
+  },
+  "server_rack_b": {
+   "image": "assets/props/server_rack_b.png",
+   "width": 48,
+   "height": 72,
+   "anchorX": 24,
+   "anchorY": 66
+  },
+  "espresso_bar": {
+   "image": "assets/props/espresso_bar.png",
+   "width": 96,
+   "height": 56,
+   "anchorX": 48,
+   "anchorY": 50
+  },
+  "fridge": {
+   "image": "assets/props/fridge.png",
+   "width": 40,
+   "height": 64,
+   "anchorX": 20,
+   "anchorY": 58
+  },
+  "snack_counter": {
+   "image": "assets/props/snack_counter.png",
+   "width": 64,
+   "height": 52,
+   "anchorX": 32,
+   "anchorY": 46
+  },
+  "cafe_table": {
+   "image": "assets/props/cafe_table.png",
+   "width": 64,
+   "height": 44,
+   "anchorX": 32,
+   "anchorY": 38
+  },
+  "arcade_cabinet": {
+   "image": "assets/props/arcade_cabinet.png",
+   "width": 44,
+   "height": 68,
+   "anchorX": 22,
+   "anchorY": 62
+  },
+  "supply_boxes": {
+   "image": "assets/props/supply_boxes.png",
+   "width": 48,
+   "height": 44,
+   "anchorX": 24,
+   "anchorY": 38
+  },
+  "water_cooler": {
+   "image": "assets/props/water_cooler.png",
+   "width": 32,
+   "height": 56,
+   "anchorX": 16,
+   "anchorY": 50
+  },
+  "floor_lamp": {
+   "image": "assets/props/floor_lamp.png",
+   "width": 32,
+   "height": 60,
+   "anchorX": 16,
+   "anchorY": 54
+  },
+  "vending_machine": {
+   "image": "assets/props/vending_machine.png",
+   "width": 44,
+   "height": 68,
+   "anchorX": 22,
+   "anchorY": 62
+  },
+  "coat_rack": {
+   "image": "assets/props/coat_rack.png",
+   "width": 32,
+   "height": 60,
+   "anchorX": 16,
+   "anchorY": 54
+  },
+  "side_table": {
+   "image": "assets/props/side_table.png",
+   "width": 32,
+   "height": 38,
+   "anchorX": 16,
+   "anchorY": 33
+  },
+  "bistro_stool": {
+   "image": "assets/props/bistro_stool.png",
+   "width": 24,
+   "height": 32,
+   "anchorX": 12,
+   "anchorY": 27
+  },
+  "plant_ficus": {
+   "image": "assets/props/plant_ficus.png",
+   "width": 48,
+   "height": 64,
+   "anchorX": 24,
+   "anchorY": 58
+  },
+  "plant_palm": {
+   "image": "assets/props/plant_palm.png",
+   "width": 48,
+   "height": 60,
+   "anchorX": 24,
+   "anchorY": 54
+  },
+  "plant_potted": {
+   "image": "assets/props/plant_potted.png",
+   "width": 32,
+   "height": 44,
+   "anchorX": 16,
+   "anchorY": 38
+  },
+  "plant_tech": {
+   "image": "assets/props/plant_tech.png",
+   "width": 32,
+   "height": 44,
+   "anchorX": 16,
+   "anchorY": 38
+  },
+  "notice_board": {
+   "image": "assets/props/notice_board.png",
+   "width": 64,
+   "height": 40,
+   "anchorX": 32,
+   "anchorY": 36
+  },
+  "whiteboard": {
+   "image": "assets/props/whiteboard.png",
+   "width": 96,
+   "height": 44,
+   "anchorX": 48,
+   "anchorY": 40
+  },
+  "monitor_wall": {
+   "image": "assets/props/monitor_wall.png",
+   "width": 96,
+   "height": 44,
+   "anchorX": 48,
+   "anchorY": 40
+  },
+  "wall_clock": {
+   "image": "assets/props/wall_clock.png",
+   "width": 28,
+   "height": 28,
+   "anchorX": 14,
+   "anchorY": 14
+  },
+  "framed_art_warm": {
+   "image": "assets/props/framed_art_warm.png",
+   "width": 44,
+   "height": 36,
+   "anchorX": 22,
+   "anchorY": 18
+  },
+  "framed_poster_dev": {
+   "image": "assets/props/framed_poster_dev.png",
+   "width": 44,
+   "height": 36,
+   "anchorX": 22,
+   "anchorY": 18
+  },
+  "fire_extinguisher": {
+   "image": "assets/props/fire_extinguisher.png",
+   "width": 24,
+   "height": 38,
+   "anchorX": 12,
+   "anchorY": 34
+  },
+  "cafe_menu": {
+   "image": "assets/props/cafe_menu.png",
+   "width": 64,
+   "height": 40,
+   "anchorX": 32,
+   "anchorY": 36
+  },
+  "wall_shelf": {
+   "image": "assets/props/wall_shelf.png",
+   "width": 64,
+   "height": 36,
+   "anchorX": 32,
+   "anchorY": 32
+  },
+  "string_lights": {
+   "image": "assets/props/string_lights.png",
+   "width": 96,
+   "height": 24,
+   "anchorX": 48,
+   "anchorY": 12
+  },
+  "door_lintel_warm": {
+   "image": "assets/props/door_lintel_warm.png",
+   "width": 64,
+   "height": 20,
+   "anchorX": 32,
+   "anchorY": 18
+  },
+  "door_lintel_tech": {
+   "image": "assets/props/door_lintel_tech.png",
+   "width": 64,
+   "height": 20,
+   "anchorX": 32,
+   "anchorY": 18
+  },
+  "fengshui_fountain": {
+   "image": "assets/props/fengshui_fountain.png",
+   "width": 96,
+   "height": 88,
+   "anchorX": 48,
+   "anchorY": 83
+  },
+  "fengshui_aquarium": {
+   "image": "assets/props/fengshui_aquarium.png",
+   "width": 96,
+   "height": 84,
+   "anchorX": 48,
+   "anchorY": 79
+  },
+  "fengshui_koi_pond": {
+   "image": "assets/props/fengshui_koi_pond.png",
+   "width": 128,
+   "height": 80,
+   "anchorX": 64,
+   "anchorY": 75
+  },
+  "fengshui_bamboo": {
+   "image": "assets/props/fengshui_bamboo.png",
+   "width": 48,
+   "height": 64,
+   "anchorX": 24,
+   "anchorY": 59
+  },
+  "fengshui_bonsai": {
+   "image": "assets/props/fengshui_bonsai.png",
+   "width": 48,
+   "height": 48,
+   "anchorX": 24,
+   "anchorY": 43
+  },
+  "fengshui_monstera": {
+   "image": "assets/props/fengshui_monstera.png",
+   "width": 48,
+   "height": 64,
+   "anchorX": 24,
+   "anchorY": 59
+  },
+  "fengshui_welcome_mat": {
+   "image": "assets/props/fengshui_welcome_mat.png",
+   "width": 96,
+   "height": 48,
+   "anchorX": 48,
+   "anchorY": 24
+  },
+  "fengshui_screen": {
+   "image": "assets/props/fengshui_screen.png",
+   "width": 64,
+   "height": 64,
+   "anchorX": 32,
+   "anchorY": 59
+  },
+  "fengshui_sage_rug": {
+   "image": "assets/props/fengshui_sage_rug.png",
+   "width": 128,
+   "height": 96,
+   "anchorX": 64,
+   "anchorY": 48
+  },
+  "sign_coding": {
+   "image": "assets/props/sign_coding.png",
+   "width": 108,
+   "height": 46,
+   "anchorX": 54,
+   "anchorY": 41
+  },
+  "sign_media": {
+   "image": "assets/props/sign_media.png",
+   "width": 108,
+   "height": 46,
+   "anchorX": 54,
+   "anchorY": 41
+  },
+  "sign_ops": {
+   "image": "assets/props/sign_ops.png",
+   "width": 108,
+   "height": 46,
+   "anchorX": 54,
+   "anchorY": 41
+  },
+  "sign_lead": {
+   "image": "assets/props/sign_lead.png",
+   "width": 108,
+   "height": 46,
+   "anchorX": 54,
+   "anchorY": 41
+  },
+  "sign_server": {
+   "image": "assets/props/sign_server.png",
+   "width": 108,
+   "height": 46,
+   "anchorX": 54,
+   "anchorY": 41
+  }
+ },
+ "ui": {
+  "logo": "assets/ui/logo.png",
+  "panel": "assets/ui/panel.png",
+  "title_background": "assets/ui/title_background.png"
+ },
+ "maps": {
+  "lobby": {
+   "id": "lobby",
+   "name": "Lobby",
+   "width": 31,
+   "height": 15,
+   "spawn": {
+    "x": 15,
+    "y": 13
+   },
+   "ground": [
+    "###############################",
+    "#TTTHHTTHHTWWTHHTTWWTHHTTHHTTT#",
+    "#BBBDDBBDDBwwBDDBBwwBDDBBDDBBB#",
+    "#..,..,..,..,..,..,..,..,..,..#",
+    "#,..,..,..,..,..,..,..,..,..,.#",
+    "#.,..,..,..,..,..,..,..,..,..,#",
+    "#..,..,..,..,..,..,..,..,..,..#",
+    "#,..,..,..,..,..,..,..,..,..,.#",
+    "D.,..,..,..,..,..,..,..,..,..,#",
+    "D..,..,..,..,..,..,..,..,..,..#",
+    "#,..,..,..,..,..,..,..,..,..,.#",
+    "#.,..,..,..,..,..,..,..,..,..,#",
+    "#..,..,..,..,..,..,..,..,..,..#",
+    "#,..,..,..,..,..,..,..,..,..,.#",
+    "###############################"
+   ],
+   "overlay": [
+    "                               ",
+    "                               ",
+    "    ^^  ^^    ^^     ^^  ^^    ",
+    " SSS  SS  SUUS  SSUUS  SS  SSS ",
+    " L         UU     UU           ",
+    " L                             ",
+    " L                             ",
+    " L                             ",
+    "<                              ",
+    "<                              ",
+    " L                             ",
+    " L                             ",
+    " L                             ",
+    " L                             ",
+    "                               "
+   ],
+   "legend": {
+    ".": "floor_oak",
+    "#": "wall_warm_cap",
+    "T": "wall_warm_top",
+    "B": "wall_warm_bot",
+    "W": "win_warm_top",
+    "w": "win_warm_bot",
+    "D": "door_mat_warm",
+    "S": "ov_shadow_top",
+    "L": "ov_shadow_left",
+    "U": "ov_sunbeam",
+    ",": "floor_oak_alt",
+    "^": "ov_arrow_n",
+    "H": "door_header_warm",
+    "<": "ov_arrow_w"
+   },
+   "props": [
+    {
+     "id": "lobby_rug",
+     "type": "fengshui_sage_rug",
+     "x": 15.5,
+     "y": 8.4,
+     "layer": "floor"
+    },
+    {
+     "id": "lobby_mat",
+     "type": "fengshui_welcome_mat",
+     "x": 15.5,
+     "y": 13.2,
+     "layer": "floor"
+    },
+    {
+     "id": "door_sign_coding",
+     "type": "sign_coding",
+     "x": 5,
+     "y": 1.95,
+     "layer": "above"
+    },
+    {
+     "id": "door_sign_ops",
+     "type": "sign_ops",
+     "x": 9,
+     "y": 1.95,
+     "layer": "above"
+    },
+    {
+     "id": "door_sign_lead",
+     "type": "sign_lead",
+     "x": 15,
+     "y": 1.95,
+     "layer": "above"
+    },
+    {
+     "id": "door_sign_media",
+     "type": "sign_media",
+     "x": 22,
+     "y": 1.95,
+     "layer": "above"
+    },
+    {
+     "id": "door_sign_server",
+     "type": "sign_server",
+     "x": 26,
+     "y": 1.95,
+     "layer": "above"
+    },
+    {
+     "id": "lobby_notice",
+     "type": "notice_board",
+     "x": 2.2,
+     "y": 2.85,
+     "layer": "floor"
+    },
+    {
+     "id": "lobby_trophy",
+     "type": "trophy_case",
+     "x": 28.9,
+     "y": 3.95,
+     "layer": "sorted",
+     "collision": {
+      "x": 27.95,
+      "y": 3.1,
+      "w": 1.9,
+      "h": 0.85
+     }
+    },
+    {
+     "id": "lobby_fountain",
+     "type": "fengshui_fountain",
+     "x": 15.5,
+     "y": 9.2,
+     "layer": "sorted",
+     "collision": {
+      "x": 14.3,
+      "y": 7.8,
+      "w": 2.4,
+      "h": 1.4
+     }
+    },
+    {
+     "id": "reception",
+     "type": "reception_desk",
+     "x": 8.6,
+     "y": 9.0,
+     "layer": "sorted",
+     "collision": {
+      "x": 6.7,
+      "y": 8.33,
+      "w": 3.8,
+      "h": 0.44
+     }
+    },
+    {
+     "id": "lobby_sofa",
+     "type": "sofa_warm",
+     "x": 22.4,
+     "y": 8.6,
+     "layer": "sorted",
+     "collision": {
+      "x": 21.0,
+      "y": 7.8,
+      "w": 2.8,
+      "h": 0.8
+     }
+    },
+    {
+     "id": "lobby_coffee_tbl",
+     "type": "coffee_table",
+     "x": 22.4,
+     "y": 10.3,
+     "layer": "sorted",
+     "collision": {
+      "x": 21.5,
+      "y": 9.7,
+      "w": 1.8,
+      "h": 0.6
+     }
+    },
+    {
+     "id": "lobby_ficus",
+     "type": "plant_ficus",
+     "x": 28.6,
+     "y": 8.8,
+     "layer": "sorted",
+     "collision": {
+      "x": 28.0,
+      "y": 8.1,
+      "w": 1.2,
+      "h": 0.7
+     }
+    },
+    {
+     "id": "lobby_coat_rack",
+     "type": "coat_rack",
+     "x": 10.5,
+     "y": 13.7,
+     "layer": "sorted",
+     "collision": {
+      "x": 10.1,
+      "y": 13.1,
+      "w": 0.8,
+      "h": 0.6
+     }
+    },
+    {
+     "id": "lobby_cooler",
+     "type": "water_cooler",
+     "x": 20.5,
+     "y": 13.7,
+     "layer": "sorted",
+     "collision": {
+      "x": 20.05,
+      "y": 13.1,
+      "w": 0.9,
+      "h": 0.6
+     }
+    },
+    {
+     "id": "lobby_pot_l",
+     "type": "plant_potted",
+     "x": 12.0,
+     "y": 4.4,
+     "layer": "sorted",
+     "collision": {
+      "x": 11.6,
+      "y": 3.8,
+      "w": 0.8,
+      "h": 0.6
+     }
+    },
+    {
+     "id": "lobby_pot_r",
+     "type": "plant_potted",
+     "x": 19.0,
+     "y": 4.4,
+     "layer": "sorted",
+     "collision": {
+      "x": 18.6,
+      "y": 3.8,
+      "w": 0.8,
+      "h": 0.6
+     }
+    },
+    {
+     "id": "lobby_bonsai_l",
+     "type": "fengshui_bonsai",
+     "x": 12.1,
+     "y": 8.9,
+     "layer": "sorted",
+     "collision": {
+      "x": 11.5,
+      "y": 8.25,
+      "w": 1.2,
+      "h": 0.65
+     }
+    },
+    {
+     "id": "lobby_bonsai_r",
+     "type": "fengshui_bonsai",
+     "x": 18.9,
+     "y": 8.9,
+     "layer": "sorted",
+     "collision": {
+      "x": 18.3,
+      "y": 8.25,
+      "w": 1.2,
+      "h": 0.65
+     }
+    },
+    {
+     "id": "lobby_bamboo_l",
+     "type": "fengshui_bamboo",
+     "x": 13.0,
+     "y": 13.7,
+     "layer": "sorted",
+     "collision": {
+      "x": 12.55,
+      "y": 13.05,
+      "w": 0.9,
+      "h": 0.65
+     }
+    },
+    {
+     "id": "lobby_bamboo_r",
+     "type": "fengshui_bamboo",
+     "x": 18.0,
+     "y": 13.7,
+     "layer": "sorted",
+     "collision": {
+      "x": 17.55,
+      "y": 13.05,
+      "w": 0.9,
+      "h": 0.65
+     }
+    },
+    {
+     "id": "lobby_chair_in_l",
+     "type": "armchair_leather",
+     "x": 8.0,
+     "y": 13.2,
+     "layer": "sorted",
+     "collision": {
+      "x": 7.45,
+      "y": 12.5,
+      "w": 1.1,
+      "h": 0.7
+     }
+    },
+    {
+     "id": "lobby_chair_in_r",
+     "type": "armchair_leather",
+     "x": 23.0,
+     "y": 13.2,
+     "layer": "sorted",
+     "collision": {
+      "x": 22.45,
+      "y": 12.5,
+      "w": 1.1,
+      "h": 0.7
+     }
+    },
+    {
+     "id": "lobby_side_l",
+     "type": "side_table",
+     "x": 6.7,
+     "y": 13.1,
+     "layer": "sorted",
+     "collision": {
+      "x": 6.25,
+      "y": 12.5,
+      "w": 0.9,
+      "h": 0.6
+     }
+    },
+    {
+     "id": "lobby_side_r",
+     "type": "side_table",
+     "x": 24.3,
+     "y": 13.1,
+     "layer": "sorted",
+     "collision": {
+      "x": 23.85,
+      "y": 12.5,
+      "w": 0.9,
+      "h": 0.6
+     }
+    },
+    {
+     "id": "lobby_chair_out_l",
+     "type": "armchair_leather",
+     "x": 5.4,
+     "y": 13.2,
+     "layer": "sorted",
+     "collision": {
+      "x": 4.85,
+      "y": 12.5,
+      "w": 1.1,
+      "h": 0.7
+     }
+    },
+    {
+     "id": "lobby_chair_out_r",
+     "type": "armchair_leather",
+     "x": 25.6,
+     "y": 13.2,
+     "layer": "sorted",
+     "collision": {
+      "x": 25.05,
+      "y": 12.5,
+      "w": 1.1,
+      "h": 0.7
+     }
+    },
+    {
+     "id": "lobby_monstera_l",
+     "type": "fengshui_monstera",
+     "x": 2.1,
+     "y": 13.7,
+     "layer": "sorted",
+     "collision": {
+      "x": 1.6,
+      "y": 13.0,
+      "w": 1.0,
+      "h": 0.7
+     }
+    },
+    {
+     "id": "lobby_monstera_r",
+     "type": "fengshui_monstera",
+     "x": 28.9,
+     "y": 13.7,
+     "layer": "sorted",
+     "collision": {
+      "x": 28.4,
+      "y": 13.0,
+      "w": 1.0,
+      "h": 0.7
+     }
+    }
+   ],
+   "doors": [
+    {
+     "id": "to_dev",
+     "x": 4,
+     "y": 2.3,
+     "w": 2,
+     "h": 0.7,
+     "target": "dev",
+     "targetX": 15,
+     "targetY": 13,
+     "facing": "up",
+     "label": "Dev Floor"
+    },
+    {
+     "id": "to_ops",
+     "x": 8,
+     "y": 2.3,
+     "w": 2,
+     "h": 0.7,
+     "target": "ops",
+     "targetX": 10,
+     "targetY": 13,
+     "facing": "up",
+     "label": "Operations"
+    },
+    {
+     "id": "to_boss",
+     "x": 14,
+     "y": 2.3,
+     "w": 2,
+     "h": 0.7,
+     "target": "boss",
+     "targetX": 9,
+     "targetY": 13,
+     "facing": "up",
+     "label": "Boss Office"
+    },
+    {
+     "id": "to_media",
+     "x": 21,
+     "y": 2.3,
+     "w": 2,
+     "h": 0.7,
+     "target": "media",
+     "targetX": 10,
+     "targetY": 13,
+     "facing": "up",
+     "label": "Media Studio"
+    },
+    {
+     "id": "to_server",
+     "x": 25,
+     "y": 2.3,
+     "w": 2,
+     "h": 0.7,
+     "target": "server",
+     "targetX": 13,
+     "targetY": 14,
+     "facing": "up",
+     "label": "Server Room"
+    },
+    {
+     "id": "to_breakroom",
+     "x": 0,
+     "y": 8,
+     "w": 1,
+     "h": 2,
+     "target": "breakroom",
+     "targetX": 30,
+     "targetY": 10,
+     "facing": "left",
+     "label": "Break Room"
+    }
+   ],
+   "desks": [],
+   "npcs": [],
+   "hangouts": [
+    {
+     "id": "lobby_spot_1",
+     "zone": "lobby",
+     "mood": "chat",
+     "x": 2,
+     "y": 4,
+     "facing": "up",
+     "wander": 0
+    },
+    {
+     "id": "lobby_spot_2",
+     "zone": "lobby",
+     "mood": "window",
+     "x": 28,
+     "y": 5,
+     "facing": "up",
+     "wander": 0
+    },
+    {
+     "id": "lobby_spot_3",
+     "zone": "lobby",
+     "mood": "zen",
+     "x": 14,
+     "y": 10,
+     "facing": "up",
+     "wander": 0
+    },
+    {
+     "id": "lobby_spot_4",
+     "zone": "lobby",
+     "mood": "lounge",
+     "x": 24,
+     "y": 9,
+     "facing": "left",
+     "wander": 0
+    },
+    {
+     "id": "lobby_spot_5",
+     "zone": "lobby",
+     "mood": "coffee",
+     "x": 21,
+     "y": 12,
+     "facing": "left",
+     "wander": 0
+    },
+    {
+     "id": "lobby_spot_6",
+     "zone": "lobby",
+     "mood": "phone",
+     "x": 6,
+     "y": 11,
+     "facing": "down",
+     "wander": 0
+    },
+    {
+     "id": "lobby_spot_7",
+     "zone": "lobby",
+     "mood": "shuffle",
+     "x": 19,
+     "y": 6,
+     "facing": "down",
+     "wander": 3
+    },
+    {
+     "id": "lobby_spot_8",
+     "zone": "lobby",
+     "mood": "coffee",
+     "x": 11,
+     "y": 6,
+     "facing": "down",
+     "wander": 3
+    },
+    {
+     "id": "lobby_spot_9",
+     "zone": "lobby",
+     "mood": "chat",
+     "x": 28,
+     "y": 11,
+     "facing": "down",
+     "wander": 3
+    },
+    {
+     "id": "lobby_spot_10",
+     "zone": "lobby",
+     "mood": "shuffle",
+     "x": 10,
+     "y": 10,
+     "facing": "down",
+     "wander": 3
+    },
+    {
+     "id": "lobby_spot_11",
+     "zone": "lobby",
+     "mood": "snack",
+     "x": 2,
+     "y": 11,
+     "facing": "down",
+     "wander": 3
+    },
+    {
+     "id": "lobby_spot_12",
+     "zone": "lobby",
+     "mood": "window",
+     "x": 17,
+     "y": 11,
+     "facing": "down",
+     "wander": 3
+    }
+   ],
+   "objects": [
+    {
+     "id": "notice_board",
+     "x": 2,
+     "y": 3,
+     "name": "Notice Board",
+     "text": "Pinned notes: team lunch at noon, keep the server room door shut, and never write passwords on sticky notes."
+    },
+    {
+     "id": "trophy_case",
+     "x": 28,
+     "y": 4,
+     "name": "Trophy Case",
+     "text": "Polished awards for Coziest Office, Cleanest Handoff and Best Reply to a Vague Request."
+    },
+    {
+     "id": "lobby_ficus",
+     "x": 28,
+     "y": 8,
+     "name": "Lobby Ficus",
+     "text": "A dignified potted ficus. It has attended every meeting and agreed with all of them."
+    },
+    {
+     "id": "visitor_log",
+     "x": 8,
+     "y": 8,
+     "name": "Visitor Log",
+     "text": "A neat cream guestbook beside the reception bell. The latest entry says: came for one question, stayed for the coffee."
+    }
+   ],
+   "lighting": {
+    "color": "#ffcf8a",
+    "alpha": 0.07
+   }
+  },
+  "dev": {
+   "id": "dev",
+   "name": "Dev Floor",
+   "width": 31,
+   "height": 15,
+   "spawn": {
+    "x": 15,
+    "y": 13
+   },
+   "ground": [
+    "###############################",
+    "#TTTTTTTTTTTTTTTTTTTTWWWTTTTWW#",
+    "#BBBBBBBBBBBBBBBBBBBBwwwBBBBww#",
+    "#gg...........................#",
+    "#.............................#",
+    "#.............................#",
+    "#.............................#",
+    "#.............................#",
+    "#.............................D",
+    "#.............................D",
+    "#.............................#",
+    "#.............................#",
+    "#.............................#",
+    "#.............................#",
+    "###############DD##############"
+   ],
+   "overlay": [
+    "                               ",
+    "                               ",
+    "                               ",
+    " SSSSSSSSSSSSSSSSSSSSUUUSSSSUU ",
+    " L                   UUU    UU ",
+    " L                             ",
+    " L                             ",
+    " L                             ",
+    " L                            >",
+    " L                            >",
+    " L                             ",
+    " L                             ",
+    " L                             ",
+    " L                             ",
+    "               vv              "
+   ],
+   "legend": {
+    ".": "floor_dev_carpet",
+    "#": "wall_dev_cap",
+    "T": "wall_dev_top",
+    "B": "wall_dev_bot",
+    "W": "win_dev_top",
+    "w": "win_dev_bot",
+    "D": "door_mat_tech",
+    "S": "ov_shadow_top",
+    "L": "ov_shadow_left",
+    "U": "ov_sunbeam",
+    "g": "floor_server_grate",
+    "v": "ov_arrow_s",
+    ">": "ov_arrow_e"
+   },
+   "props": [
+    {
+     "id": "dev_sign",
+     "type": "sign_coding",
+     "x": 15.5,
+     "y": 2.45,
+     "layer": "floor"
+    },
+    {
+     "id": "dev_rug",
+     "type": "rug_lounge",
+     "x": 15.5,
+     "y": 9.0,
+     "layer": "floor"
+    },
+    {
+     "id": "dev_side_rug_l",
+     "type": "fengshui_sage_rug",
+     "x": 7.5,
+     "y": 9.0,
+     "layer": "floor"
+    },
+    {
+     "id": "dev_side_rug_r",
+     "type": "fengshui_sage_rug",
+     "x": 23.5,
+     "y": 9.0,
+     "layer": "floor"
+    },
+    {
+     "id": "dev_whiteboard",
+     "type": "whiteboard",
+     "x": 8.5,
+     "y": 2.85,
+     "layer": "floor"
+    },
+    {
+     "id": "rack_w1",
+     "type": "server_rack_a",
+     "x": 1.85,
+     "y": 3.95,
+     "layer": "sorted",
+     "collision": {
+      "x": 1.15,
+      "y": 3.05,
+      "w": 1.4,
+      "h": 0.9
+     }
+    },
+    {
+     "id": "dev_desk_1",
+     "type": "dev_desk_extra",
+     "x": 4.5,
+     "y": 4.52,
+     "layer": "sorted",
+     "collision": {
+      "x": 3.55,
+      "y": 3.85,
+      "w": 1.9,
+      "h": 0.44
+     }
+    },
+    {
+     "id": "dev_desk_2",
+     "type": "dev_desk_extra",
+     "x": 6.5,
+     "y": 4.52,
+     "layer": "sorted",
+     "collision": {
+      "x": 5.55,
+      "y": 3.85,
+      "w": 1.9,
+      "h": 0.44
+     }
+    },
+    {
+     "id": "dev_desk_3",
+     "type": "dev_desk_code",
+     "x": 10.5,
+     "y": 4.52,
+     "layer": "sorted",
+     "collision": {
+      "x": 9.55,
+      "y": 3.85,
+      "w": 1.9,
+      "h": 0.44
+     }
+    },
+    {
+     "id": "dev_desk_4",
+     "type": "dev_desk_code",
+     "x": 12.5,
+     "y": 4.52,
+     "layer": "sorted",
+     "collision": {
+      "x": 11.55,
+      "y": 3.85,
+      "w": 1.9,
+      "h": 0.44
+     }
+    },
+    {
+     "id": "dev_desk_5",
+     "type": "dev_desk_extra",
+     "x": 18.5,
+     "y": 4.52,
+     "layer": "sorted",
+     "collision": {
+      "x": 17.55,
+      "y": 3.85,
+      "w": 1.9,
+      "h": 0.44
+     }
+    },
+    {
+     "id": "dev_desk_6",
+     "type": "dev_desk_print",
+     "x": 20.5,
+     "y": 4.52,
+     "layer": "sorted",
+     "collision": {
+      "x": 19.55,
+      "y": 3.85,
+      "w": 1.9,
+      "h": 0.44
+     }
+    },
+    {
+     "id": "dev_desk_7",
+     "type": "dev_desk_art",
+     "x": 24.5,
+     "y": 4.52,
+     "layer": "sorted",
+     "collision": {
+      "x": 23.55,
+      "y": 3.85,
+      "w": 1.9,
+      "h": 0.44
+     }
+    },
+    {
+     "id": "dev_desk_8",
+     "type": "dev_desk_art",
+     "x": 26.5,
+     "y": 4.52,
+     "layer": "sorted",
+     "collision": {
+      "x": 25.55,
+      "y": 3.85,
+      "w": 1.9,
+      "h": 0.44
+     }
+    },
+    {
+     "id": "art_easel",
+     "type": "art_easel",
+     "x": 28.6,
+     "y": 4.65,
+     "layer": "sorted",
+     "collision": {
+      "x": 28.1,
+      "y": 3.95,
+      "w": 1.0,
+      "h": 0.7
+     }
+    },
+    {
+     "id": "dev_sofa",
+     "type": "sofa_teal",
+     "x": 15.5,
+     "y": 8.6,
+     "layer": "sorted",
+     "collision": {
+      "x": 14.1,
+      "y": 7.8,
+      "w": 2.8,
+      "h": 0.8
+     }
+    },
+    {
+     "id": "dev_coffee_tbl",
+     "type": "coffee_table",
+     "x": 15.5,
+     "y": 10.2,
+     "layer": "sorted",
+     "collision": {
+      "x": 14.6,
+      "y": 9.6,
+      "w": 1.8,
+      "h": 0.6
+     }
+    },
+    {
+     "id": "dev_chair_l",
+     "type": "armchair_leather",
+     "x": 12.6,
+     "y": 9.9,
+     "layer": "sorted",
+     "collision": {
+      "x": 12.05,
+      "y": 9.2,
+      "w": 1.1,
+      "h": 0.7
+     }
+    },
+    {
+     "id": "dev_chair_r",
+     "type": "armchair_leather",
+     "x": 18.4,
+     "y": 9.9,
+     "layer": "sorted",
+     "collision": {
+      "x": 17.85,
+      "y": 9.2,
+      "w": 1.1,
+      "h": 0.7
+     }
+    },
+    {
+     "id": "dev_bonsai_l",
+     "type": "fengshui_bonsai",
+     "x": 7.5,
+     "y": 9.3,
+     "layer": "sorted",
+     "collision": {
+      "x": 6.9,
+      "y": 8.65,
+      "w": 1.2,
+      "h": 0.65
+     }
+    },
+    {
+     "id": "dev_bonsai_r",
+     "type": "fengshui_bonsai",
+     "x": 23.5,
+     "y": 9.3,
+     "layer": "sorted",
+     "collision": {
+      "x": 22.9,
+      "y": 8.65,
+      "w": 1.2,
+      "h": 0.65
+     }
+    },
+    {
+     "id": "dev_monstera_l",
+     "type": "fengshui_monstera",
+     "x": 2.0,
+     "y": 8.2,
+     "layer": "sorted",
+     "collision": {
+      "x": 1.5,
+      "y": 7.5,
+      "w": 1.0,
+      "h": 0.7
+     }
+    },
+    {
+     "id": "dev_bamboo_l",
+     "type": "fengshui_bamboo",
+     "x": 1.9,
+     "y": 13.4,
+     "layer": "sorted",
+     "collision": {
+      "x": 1.45,
+      "y": 12.75,
+      "w": 0.9,
+      "h": 0.65
+     }
+    },
+    {
+     "id": "dev_bamboo_r",
+     "type": "fengshui_bamboo",
+     "x": 29.1,
+     "y": 13.4,
+     "layer": "sorted",
+     "collision": {
+      "x": 28.65,
+      "y": 12.75,
+      "w": 0.9,
+      "h": 0.65
+     }
+    },
+    {
+     "id": "dev_pot_l",
+     "type": "plant_potted",
+     "x": 12.0,
+     "y": 13.5,
+     "layer": "sorted",
+     "collision": {
+      "x": 11.6,
+      "y": 12.9,
+      "w": 0.8,
+      "h": 0.6
+     }
+    },
+    {
+     "id": "dev_pot_r",
+     "type": "plant_potted",
+     "x": 19.0,
+     "y": 13.5,
+     "layer": "sorted",
+     "collision": {
+      "x": 18.6,
+      "y": 12.9,
+      "w": 0.8,
+      "h": 0.6
+     }
+    },
+    {
+     "id": "dev_cooler",
+     "type": "water_cooler",
+     "x": 2.0,
+     "y": 10.8,
+     "layer": "sorted",
+     "collision": {
+      "x": 1.55,
+      "y": 10.2,
+      "w": 0.9,
+      "h": 0.6
+     }
+    }
+   ],
+   "doors": [
+    {
+     "id": "to_lobby",
+     "x": 15,
+     "y": 14,
+     "w": 2,
+     "h": 1,
+     "target": "lobby",
+     "targetX": 4,
+     "targetY": 3,
+     "facing": "down",
+     "label": "Lobby"
+    },
+    {
+     "id": "to_gamelab",
+     "x": 30,
+     "y": 8,
+     "w": 1,
+     "h": 2,
+     "target": "gamelab",
+     "targetX": 1,
+     "targetY": 8,
+     "facing": "right",
+     "label": "Game Lab"
+    }
+   ],
+   "desks": [
+    {
+     "x": 4,
+     "y": 3,
+     "facing": "down"
+    },
+    {
+     "x": 6,
+     "y": 3,
+     "facing": "down"
+    },
+    {
+     "x": 10,
+     "y": 3,
+     "facing": "down"
+    },
+    {
+     "x": 12,
+     "y": 3,
+     "facing": "down"
+    },
+    {
+     "x": 18,
+     "y": 3,
+     "facing": "down"
+    },
+    {
+     "x": 20,
+     "y": 3,
+     "facing": "down"
+    },
+    {
+     "x": 24,
+     "y": 3,
+     "facing": "down"
+    },
+    {
+     "x": 26,
+     "y": 3,
+     "facing": "down"
+    }
+   ],
+   "npcs": [],
+   "hangouts": [
+    {
+     "id": "dev_spot_1",
+     "zone": "dev",
+     "mood": "chat",
+     "x": 8,
+     "y": 5,
+     "facing": "up",
+     "wander": 0
+    },
+    {
+     "id": "dev_spot_2",
+     "zone": "dev",
+     "mood": "coffee",
+     "x": 3,
+     "y": 11,
+     "facing": "left",
+     "wander": 0
+    },
+    {
+     "id": "dev_spot_3",
+     "zone": "dev",
+     "mood": "zen",
+     "x": 7,
+     "y": 10,
+     "facing": "up",
+     "wander": 0
+    },
+    {
+     "id": "dev_spot_4",
+     "zone": "dev",
+     "mood": "chat",
+     "x": 28,
+     "y": 6,
+     "facing": "up",
+     "wander": 0
+    },
+    {
+     "id": "dev_spot_5",
+     "zone": "dev",
+     "mood": "phone",
+     "x": 12,
+     "y": 11,
+     "facing": "down",
+     "wander": 0
+    },
+    {
+     "id": "dev_spot_6",
+     "zone": "dev",
+     "mood": "shuffle",
+     "x": 21,
+     "y": 12,
+     "facing": "down",
+     "wander": 3
+    },
+    {
+     "id": "dev_spot_7",
+     "zone": "dev",
+     "mood": "coffee",
+     "x": 16,
+     "y": 5,
+     "facing": "down",
+     "wander": 3
+    },
+    {
+     "id": "dev_spot_8",
+     "zone": "dev",
+     "mood": "chat",
+     "x": 2,
+     "y": 5,
+     "facing": "down",
+     "wander": 3
+    },
+    {
+     "id": "dev_spot_9",
+     "zone": "dev",
+     "mood": "shuffle",
+     "x": 22,
+     "y": 5,
+     "facing": "down",
+     "wander": 3
+    },
+    {
+     "id": "dev_spot_10",
+     "zone": "dev",
+     "mood": "snack",
+     "x": 26,
+     "y": 11,
+     "facing": "down",
+     "wander": 3
+    }
+   ],
+   "objects": [
+    {
+     "id": "sprint_whiteboard",
+     "x": 8,
+     "y": 3,
+     "name": "Sprint Whiteboard",
+     "text": "Three tidy sticky-note columns: Planned, Building and Done. Someone drew a smiley next to Done."
+    },
+    {
+     "id": "palette_easel",
+     "x": 28,
+     "y": 4,
+     "name": "Palette Reference Board",
+     "text": "Forty numbered swatches of warm studio beige. Swatch eleven is underlined twice."
+    },
+    {
+     "id": "server_rack_main",
+     "x": 1,
+     "y": 3,
+     "name": "Server Rack A-01",
+     "text": "Rows of quietly humming blades blinking cyan and green."
+    }
+   ],
+   "lighting": {
+    "color": "#ffe5b8",
+    "alpha": 0.06
+   }
+  },
+  "gamelab": {
+   "id": "gamelab",
+   "name": "Game Lab",
+   "width": 31,
+   "height": 15,
+   "spawn": {
+    "x": 2,
+    "y": 9
+   },
+   "ground": [
+    "###############################",
+    "#TTTTTTWWWTTTTTTTTTTTTTTTTTTTT#",
+    "#BBBBBBwwwBBBBBBBBBBBBBBBBBBBB#",
+    "#.............................#",
+    "#.............................#",
+    "#.............................#",
+    "#.............................#",
+    "#.............................#",
+    "D.............................#",
+    "D.............................#",
+    "#.............................#",
+    "#.............................#",
+    "#.............................#",
+    "#.............................#",
+    "###############################"
+   ],
+   "overlay": [
+    "                               ",
+    "                               ",
+    "                               ",
+    " SSSSSSUUUSSSSSSSSSSSSSSSSSSSS ",
+    " L     UUU                     ",
+    " L                             ",
+    " L                             ",
+    " L                             ",
+    "<                              ",
+    "<                              ",
+    " L                             ",
+    " L                             ",
+    " L                             ",
+    " L                             ",
+    "                               "
+   ],
+   "legend": {
+    ".": "floor_dev_carpet",
+    "#": "wall_dev_cap",
+    "T": "wall_dev_top",
+    "B": "wall_dev_bot",
+    "W": "win_dev_top",
+    "w": "win_dev_bot",
+    "D": "door_mat_tech",
+    "S": "ov_shadow_top",
+    "L": "ov_shadow_left",
+    "U": "ov_sunbeam",
+    "<": "ov_arrow_w"
+   },
+   "props": [
+    {
+     "id": "lab_sign",
+     "type": "sign_coding",
+     "x": 15.5,
+     "y": 2.45,
+     "layer": "floor"
+    },
+    {
+     "id": "lab_rug",
+     "type": "fengshui_sage_rug",
+     "x": 15.5,
+     "y": 9.0,
+     "layer": "floor"
+    },
+    {
+     "id": "lab_side_rug_l",
+     "type": "rug_dev",
+     "x": 7.5,
+     "y": 9.0,
+     "layer": "floor"
+    },
+    {
+     "id": "lab_side_rug_r",
+     "type": "rug_dev",
+     "x": 23.5,
+     "y": 9.0,
+     "layer": "floor"
+    },
+    {
+     "id": "lab_monitors",
+     "type": "monitor_wall",
+     "x": 22.5,
+     "y": 2.85,
+     "layer": "floor"
+    },
+    {
+     "id": "lab_arcade_l",
+     "type": "arcade_cabinet",
+     "x": 1.9,
+     "y": 4.1,
+     "layer": "sorted",
+     "collision": {
+      "x": 1.25,
+      "y": 3.3,
+      "w": 1.3,
+      "h": 0.8
+     }
+    },
+    {
+     "id": "lab_arcade_r",
+     "type": "arcade_cabinet",
+     "x": 29.1,
+     "y": 4.1,
+     "layer": "sorted",
+     "collision": {
+      "x": 28.45,
+      "y": 3.3,
+      "w": 1.3,
+      "h": 0.8
+     }
+    },
+    {
+     "id": "gamelab_desk_1",
+     "type": "dev_desk_code",
+     "x": 4.5,
+     "y": 4.52,
+     "layer": "sorted",
+     "collision": {
+      "x": 3.55,
+      "y": 3.85,
+      "w": 1.9,
+      "h": 0.44
+     }
+    },
+    {
+     "id": "gamelab_desk_2",
+     "type": "dev_desk_extra",
+     "x": 6.5,
+     "y": 4.52,
+     "layer": "sorted",
+     "collision": {
+      "x": 5.55,
+      "y": 3.85,
+      "w": 1.9,
+      "h": 0.44
+     }
+    },
+    {
+     "id": "gamelab_desk_3",
+     "type": "qa_bench",
+     "x": 10.5,
+     "y": 4.52,
+     "layer": "sorted",
+     "collision": {
+      "x": 9.55,
+      "y": 3.85,
+      "w": 1.9,
+      "h": 0.44
+     }
+    },
+    {
+     "id": "gamelab_desk_4",
+     "type": "dev_desk_extra",
+     "x": 12.5,
+     "y": 4.52,
+     "layer": "sorted",
+     "collision": {
+      "x": 11.55,
+      "y": 3.85,
+      "w": 1.9,
+      "h": 0.44
+     }
+    },
+    {
+     "id": "gamelab_desk_5",
+     "type": "dev_desk_code",
+     "x": 18.5,
+     "y": 4.52,
+     "layer": "sorted",
+     "collision": {
+      "x": 17.55,
+      "y": 3.85,
+      "w": 1.9,
+      "h": 0.44
+     }
+    },
+    {
+     "id": "gamelab_desk_6",
+     "type": "dev_desk_art",
+     "x": 20.5,
+     "y": 4.52,
+     "layer": "sorted",
+     "collision": {
+      "x": 19.55,
+      "y": 3.85,
+      "w": 1.9,
+      "h": 0.44
+     }
+    },
+    {
+     "id": "gamelab_desk_7",
+     "type": "dev_desk_extra",
+     "x": 24.5,
+     "y": 4.52,
+     "layer": "sorted",
+     "collision": {
+      "x": 23.55,
+      "y": 3.85,
+      "w": 1.9,
+      "h": 0.44
+     }
+    },
+    {
+     "id": "gamelab_desk_8",
+     "type": "dev_desk_code",
+     "x": 26.5,
+     "y": 4.52,
+     "layer": "sorted",
+     "collision": {
+      "x": 25.55,
+      "y": 3.85,
+      "w": 1.9,
+      "h": 0.44
+     }
+    },
+    {
+     "id": "lab_aquarium",
+     "type": "fengshui_aquarium",
+     "x": 15.5,
+     "y": 9.1,
+     "layer": "sorted",
+     "collision": {
+      "x": 14.1,
+      "y": 8.1,
+      "w": 2.8,
+      "h": 1.0
+     }
+    },
+    {
+     "id": "lab_sofa",
+     "type": "sofa_warm",
+     "x": 7.5,
+     "y": 8.6,
+     "layer": "sorted",
+     "collision": {
+      "x": 6.1,
+      "y": 7.8,
+      "w": 2.8,
+      "h": 0.8
+     }
+    },
+    {
+     "id": "lab_coffee_tbl",
+     "type": "coffee_table",
+     "x": 7.5,
+     "y": 10.2,
+     "layer": "sorted",
+     "collision": {
+      "x": 6.6,
+      "y": 9.6,
+      "w": 1.8,
+      "h": 0.6
+     }
+    },
+    {
+     "id": "lab_table",
+     "type": "cafe_table",
+     "x": 23.5,
+     "y": 9.3,
+     "layer": "sorted",
+     "collision": {
+      "x": 22.55,
+      "y": 8.7,
+      "w": 1.9,
+      "h": 0.55
+     }
+    },
+    {
+     "id": "lab_stool_l",
+     "type": "bistro_stool",
+     "x": 21.8,
+     "y": 9.2,
+     "layer": "sorted",
+     "collision": {
+      "x": 21.45,
+      "y": 8.75,
+      "w": 0.7,
+      "h": 0.45
+     }
+    },
+    {
+     "id": "lab_stool_r",
+     "type": "bistro_stool",
+     "x": 25.2,
+     "y": 9.2,
+     "layer": "sorted",
+     "collision": {
+      "x": 24.85,
+      "y": 8.75,
+      "w": 0.7,
+      "h": 0.45
+     }
+    },
+    {
+     "id": "lab_monstera_r",
+     "type": "fengshui_monstera",
+     "x": 29.0,
+     "y": 8.2,
+     "layer": "sorted",
+     "collision": {
+      "x": 28.5,
+      "y": 7.5,
+      "w": 1.0,
+      "h": 0.7
+     }
+    },
+    {
+     "id": "lab_bamboo_l",
+     "type": "fengshui_bamboo",
+     "x": 1.9,
+     "y": 13.4,
+     "layer": "sorted",
+     "collision": {
+      "x": 1.45,
+      "y": 12.75,
+      "w": 0.9,
+      "h": 0.65
+     }
+    },
+    {
+     "id": "lab_bamboo_r",
+     "type": "fengshui_bamboo",
+     "x": 29.1,
+     "y": 13.4,
+     "layer": "sorted",
+     "collision": {
+      "x": 28.65,
+      "y": 12.75,
+      "w": 0.9,
+      "h": 0.65
+     }
+    },
+    {
+     "id": "lab_palm_l",
+     "type": "plant_palm",
+     "x": 12.2,
+     "y": 13.5,
+     "layer": "sorted",
+     "collision": {
+      "x": 11.7,
+      "y": 12.8,
+      "w": 1.0,
+      "h": 0.7
+     }
+    },
+    {
+     "id": "lab_palm_r",
+     "type": "plant_palm",
+     "x": 18.8,
+     "y": 13.5,
+     "layer": "sorted",
+     "collision": {
+      "x": 18.3,
+      "y": 12.8,
+      "w": 1.0,
+      "h": 0.7
+     }
+    }
+   ],
+   "doors": [
+    {
+     "id": "to_dev",
+     "x": 0,
+     "y": 8,
+     "w": 1,
+     "h": 2,
+     "target": "dev",
+     "targetX": 29,
+     "targetY": 8,
+     "facing": "left",
+     "label": "Dev Floor"
+    }
+   ],
+   "desks": [
+    {
+     "x": 4,
+     "y": 3,
+     "facing": "down"
+    },
+    {
+     "x": 6,
+     "y": 3,
+     "facing": "down"
+    },
+    {
+     "x": 10,
+     "y": 3,
+     "facing": "down"
+    },
+    {
+     "x": 12,
+     "y": 3,
+     "facing": "down"
+    },
+    {
+     "x": 18,
+     "y": 3,
+     "facing": "down"
+    },
+    {
+     "x": 20,
+     "y": 3,
+     "facing": "down"
+    },
+    {
+     "x": 24,
+     "y": 3,
+     "facing": "down"
+    },
+    {
+     "x": 26,
+     "y": 3,
+     "facing": "down"
+    }
+   ],
+   "npcs": [],
+   "hangouts": [
+    {
+     "id": "gamelab_spot_1",
+     "zone": "gamelab",
+     "mood": "arcade",
+     "x": 2,
+     "y": 5,
+     "facing": "up",
+     "wander": 0
+    },
+    {
+     "id": "gamelab_spot_2",
+     "zone": "gamelab",
+     "mood": "arcade",
+     "x": 28,
+     "y": 5,
+     "facing": "up",
+     "wander": 0
+    },
+    {
+     "id": "gamelab_spot_3",
+     "zone": "gamelab",
+     "mood": "snack",
+     "x": 23,
+     "y": 11,
+     "facing": "up",
+     "wander": 0
+    },
+    {
+     "id": "gamelab_spot_4",
+     "zone": "gamelab",
+     "mood": "window",
+     "x": 7,
+     "y": 12,
+     "facing": "down",
+     "wander": 3
+    },
+    {
+     "id": "gamelab_spot_5",
+     "zone": "gamelab",
+     "mood": "shuffle",
+     "x": 8,
+     "y": 6,
+     "facing": "down",
+     "wander": 3
+    },
+    {
+     "id": "gamelab_spot_6",
+     "zone": "gamelab",
+     "mood": "coffee",
+     "x": 22,
+     "y": 5,
+     "facing": "down",
+     "wander": 3
+    },
+    {
+     "id": "gamelab_spot_7",
+     "zone": "gamelab",
+     "mood": "chat",
+     "x": 14,
+     "y": 5,
+     "facing": "down",
+     "wander": 3
+    },
+    {
+     "id": "gamelab_spot_8",
+     "zone": "gamelab",
+     "mood": "shuffle",
+     "x": 2,
+     "y": 11,
+     "facing": "down",
+     "wander": 3
+    }
+   ],
+   "objects": [],
+   "lighting": {
+    "color": "#ffe5b8",
+    "alpha": 0.06
+   }
+  },
+  "ops": {
+   "id": "ops",
+   "name": "Operations",
+   "width": 21,
+   "height": 15,
+   "spawn": {
+    "x": 10,
+    "y": 13
+   },
+   "ground": [
+    "#####################",
+    "#WWTTTTTTTTTTTTTTTWW#",
+    "#wwBBBBBBBBBBBBBBBww#",
+    "#..,..,..,..,..,..,.#",
+    "#,..,..,..,..,..,..,#",
+    "#.,..,..,..,..,..,..#",
+    "#..,..,..,..,..,..,.#",
+    "#,..,..,..,..,..,..,#",
+    "#.,..,..,..,..,..,..#",
+    "#..,..,..,..,..,..,.#",
+    "#,..,..,..,..,..,..,#",
+    "#.,..,..,..,..,..,..#",
+    "#..,..,..,..,..,..,.#",
+    "#,..,..,..,..,..,..,#",
+    "##########DD#########"
+   ],
+   "overlay": [
+    "                     ",
+    "                     ",
+    "                     ",
+    " UUSSSSSSSSSSSSSSSUU ",
+    " UU               UU ",
+    " L                   ",
+    " L                   ",
+    " L                   ",
+    " L                   ",
+    " L                   ",
+    " L                   ",
+    " L                   ",
+    " L                   ",
+    " L                   ",
+    "          vv         "
+   ],
+   "legend": {
+    ".": "floor_mahogany",
+    "#": "wall_warm_cap",
+    "T": "wall_warm_top",
+    "B": "wall_warm_bot",
+    "W": "win_warm_top",
+    "w": "win_warm_bot",
+    "D": "door_mat_warm",
+    "S": "ov_shadow_top",
+    "L": "ov_shadow_left",
+    "U": "ov_sunbeam",
+    ",": "floor_mahogany_alt",
+    "v": "ov_arrow_s"
+   },
+   "props": [
+    {
+     "id": "ops_sign",
+     "type": "sign_ops",
+     "x": 10.5,
+     "y": 2.45,
+     "layer": "floor"
+    },
+    {
+     "id": "crypto_rug",
+     "type": "rug_lounge",
+     "x": 10.5,
+     "y": 8.6,
+     "layer": "floor"
+    },
+    {
+     "id": "crypto_clock",
+     "type": "wall_clock",
+     "x": 7.9,
+     "y": 1.95,
+     "layer": "floor"
+    },
+    {
+     "id": "crypto_art",
+     "type": "framed_art_warm",
+     "x": 13.1,
+     "y": 1.95,
+     "layer": "floor"
+    },
+    {
+     "id": "ops_desk_1",
+     "type": "dev_desk_code",
+     "x": 4.5,
+     "y": 4.52,
+     "layer": "sorted",
+     "collision": {
+      "x": 3.55,
+      "y": 3.85,
+      "w": 1.9,
+      "h": 0.44
+     }
+    },
+    {
+     "id": "ops_desk_2",
+     "type": "dev_desk_print",
+     "x": 6.5,
+     "y": 4.52,
+     "layer": "sorted",
+     "collision": {
+      "x": 5.55,
+      "y": 3.85,
+      "w": 1.9,
+      "h": 0.44
+     }
+    },
+    {
+     "id": "ops_desk_3",
+     "type": "bookkeeper_desk",
+     "x": 14.5,
+     "y": 4.52,
+     "layer": "sorted",
+     "collision": {
+      "x": 13.55,
+      "y": 3.85,
+      "w": 1.9,
+      "h": 0.44
+     }
+    },
+    {
+     "id": "ops_desk_4",
+     "type": "dev_desk_extra",
+     "x": 16.5,
+     "y": 4.52,
+     "layer": "sorted",
+     "collision": {
+      "x": 15.55,
+      "y": 3.85,
+      "w": 1.9,
+      "h": 0.44
+     }
+    },
+    {
+     "id": "big_printer",
+     "type": "printer_station",
+     "x": 9.45,
+     "y": 4.2,
+     "layer": "sorted",
+     "collision": {
+      "x": 8.5,
+      "y": 3.45,
+      "w": 1.9,
+      "h": 0.75
+     }
+    },
+    {
+     "id": "office_safe",
+     "type": "office_safe",
+     "x": 11.75,
+     "y": 4.15,
+     "layer": "sorted",
+     "collision": {
+      "x": 11.05,
+      "y": 3.35,
+      "w": 1.4,
+      "h": 0.8
+     }
+    },
+    {
+     "id": "crypto_bonsai",
+     "type": "fengshui_bonsai",
+     "x": 10.5,
+     "y": 8.9,
+     "layer": "sorted",
+     "collision": {
+      "x": 9.9,
+      "y": 8.25,
+      "w": 1.2,
+      "h": 0.65
+     }
+    },
+    {
+     "id": "crypto_ficus_l",
+     "type": "plant_ficus",
+     "x": 2.0,
+     "y": 7.8,
+     "layer": "sorted",
+     "collision": {
+      "x": 1.4,
+      "y": 7.1,
+      "w": 1.2,
+      "h": 0.7
+     }
+    },
+    {
+     "id": "crypto_ficus_r",
+     "type": "plant_ficus",
+     "x": 19.0,
+     "y": 7.8,
+     "layer": "sorted",
+     "collision": {
+      "x": 18.4,
+      "y": 7.1,
+      "w": 1.2,
+      "h": 0.7
+     }
+    },
+    {
+     "id": "crypto_lamp_l",
+     "type": "floor_lamp",
+     "x": 6.8,
+     "y": 8.9,
+     "layer": "sorted",
+     "collision": {
+      "x": 6.4,
+      "y": 8.3,
+      "w": 0.8,
+      "h": 0.6
+     }
+    },
+    {
+     "id": "crypto_lamp_r",
+     "type": "floor_lamp",
+     "x": 14.2,
+     "y": 8.9,
+     "layer": "sorted",
+     "collision": {
+      "x": 13.8,
+      "y": 8.3,
+      "w": 0.8,
+      "h": 0.6
+     }
+    },
+    {
+     "id": "crypto_chair_l",
+     "type": "armchair_leather",
+     "x": 4.3,
+     "y": 9.6,
+     "layer": "sorted",
+     "collision": {
+      "x": 3.75,
+      "y": 8.9,
+      "w": 1.1,
+      "h": 0.7
+     }
+    },
+    {
+     "id": "crypto_chair_r",
+     "type": "armchair_leather",
+     "x": 16.7,
+     "y": 9.6,
+     "layer": "sorted",
+     "collision": {
+      "x": 16.15,
+      "y": 8.9,
+      "w": 1.1,
+      "h": 0.7
+     }
+    },
+    {
+     "id": "crypto_palm_l",
+     "type": "plant_palm",
+     "x": 2.0,
+     "y": 13.5,
+     "layer": "sorted",
+     "collision": {
+      "x": 1.5,
+      "y": 12.8,
+      "w": 1.0,
+      "h": 0.7
+     }
+    },
+    {
+     "id": "crypto_palm_r",
+     "type": "plant_palm",
+     "x": 19.0,
+     "y": 13.5,
+     "layer": "sorted",
+     "collision": {
+      "x": 18.5,
+      "y": 12.8,
+      "w": 1.0,
+      "h": 0.7
+     }
+    }
+   ],
+   "doors": [
+    {
+     "id": "to_lobby",
+     "x": 10,
+     "y": 14,
+     "w": 2,
+     "h": 1,
+     "target": "lobby",
+     "targetX": 8,
+     "targetY": 3,
+     "facing": "down",
+     "label": "Lobby"
+    }
+   ],
+   "desks": [
+    {
+     "x": 4,
+     "y": 3,
+     "facing": "down"
+    },
+    {
+     "x": 6,
+     "y": 3,
+     "facing": "down"
+    },
+    {
+     "x": 14,
+     "y": 3,
+     "facing": "down"
+    },
+    {
+     "x": 16,
+     "y": 3,
+     "facing": "down"
+    }
+   ],
+   "npcs": [],
+   "hangouts": [
+    {
+     "id": "ops_spot_1",
+     "zone": "ops",
+     "mood": "window",
+     "x": 4,
+     "y": 10,
+     "facing": "up",
+     "wander": 0
+    },
+    {
+     "id": "ops_spot_2",
+     "zone": "ops",
+     "mood": "phone",
+     "x": 9,
+     "y": 5,
+     "facing": "up",
+     "wander": 0
+    },
+    {
+     "id": "ops_spot_3",
+     "zone": "ops",
+     "mood": "lounge",
+     "x": 15,
+     "y": 11,
+     "facing": "right",
+     "wander": 0
+    },
+    {
+     "id": "ops_spot_4",
+     "zone": "ops",
+     "mood": "zen",
+     "x": 12,
+     "y": 9,
+     "facing": "left",
+     "wander": 0
+    },
+    {
+     "id": "ops_spot_5",
+     "zone": "ops",
+     "mood": "snack",
+     "x": 2,
+     "y": 11,
+     "facing": "down",
+     "wander": 3
+    },
+    {
+     "id": "ops_spot_6",
+     "zone": "ops",
+     "mood": "window",
+     "x": 18,
+     "y": 5,
+     "facing": "down",
+     "wander": 3
+    },
+    {
+     "id": "ops_spot_7",
+     "zone": "ops",
+     "mood": "shuffle",
+     "x": 2,
+     "y": 5,
+     "facing": "down",
+     "wander": 3
+    }
+   ],
+   "objects": [
+    {
+     "id": "office_printer",
+     "x": 9,
+     "y": 3,
+     "name": "Office Printer",
+     "text": "Warm fresh pages rest in the tray. The display says it is feeling optimistic today."
+    },
+    {
+     "id": "office_safe",
+     "x": 11,
+     "y": 3,
+     "name": "Office Safe",
+     "text": "Solid steel with a gleaming brass dial. It guards the snack budget."
+    }
+   ],
+   "lighting": {
+    "color": "#ffd9a0",
+    "alpha": 0.07
+   }
+  },
+  "boss": {
+   "id": "boss",
+   "name": "Boss Office",
+   "width": 19,
+   "height": 15,
+   "spawn": {
+    "x": 9,
+    "y": 13
+   },
+   "ground": [
+    "###################",
+    "#WWTTTTTTTTTTTTTWW#",
+    "#wwBBBBBBBBBBBBBww#",
+    "#..,..,..,..,..,..#",
+    "#,..,..,..,..,..,.#",
+    "#.,..,..,..,..,..,#",
+    "#..,..,..,..,..,..#",
+    "#,..,..,..,..,..,.#",
+    "#.,..,..,..,..,..,#",
+    "#..,..,..,..,..,..#",
+    "#,..,..,..,..,..,.#",
+    "#.,..,..,..,..,..,#",
+    "#..,..,..,..,..,..#",
+    "#,..,..,..,..,..,.#",
+    "#########DD########"
+   ],
+   "overlay": [
+    "                   ",
+    "                   ",
+    "                   ",
+    " UUSSSSSSSSSSSSSUU ",
+    " UU             UU ",
+    " L                 ",
+    " L                 ",
+    " L                 ",
+    " L                 ",
+    " L                 ",
+    " L                 ",
+    " L                 ",
+    " L                 ",
+    " L                 ",
+    "         vv        "
+   ],
+   "legend": {
+    ".": "floor_mahogany",
+    "#": "wall_boss_cap",
+    "T": "wall_boss_top",
+    "B": "wall_boss_bot",
+    "W": "win_boss_top",
+    "w": "win_boss_bot",
+    "D": "door_mat_warm",
+    "S": "ov_shadow_top",
+    "L": "ov_shadow_left",
+    "U": "ov_sunbeam",
+    ",": "floor_mahogany_alt",
+    "v": "ov_arrow_s"
+   },
+   "props": [
+    {
+     "id": "lead_sign",
+     "type": "sign_lead",
+     "x": 9.5,
+     "y": 1.75,
+     "layer": "floor"
+    },
+    {
+     "id": "boss_rug",
+     "type": "rug_boss",
+     "x": 9.5,
+     "y": 6.9,
+     "layer": "floor"
+    },
+    {
+     "id": "boss_shelf_1",
+     "type": "bookshelf_mahogany",
+     "x": 4.6,
+     "y": 3.95,
+     "layer": "sorted",
+     "collision": {
+      "x": 3.65,
+      "y": 3.1,
+      "w": 1.9,
+      "h": 0.85
+     }
+    },
+    {
+     "id": "boss_shelf_2",
+     "type": "bookshelf_mahogany",
+     "x": 6.65,
+     "y": 3.95,
+     "layer": "sorted",
+     "collision": {
+      "x": 5.7,
+      "y": 3.1,
+      "w": 1.9,
+      "h": 0.85
+     }
+    },
+    {
+     "id": "boss_shelf_3",
+     "type": "bookshelf_mahogany",
+     "x": 12.35,
+     "y": 3.95,
+     "layer": "sorted",
+     "collision": {
+      "x": 11.4,
+      "y": 3.1,
+      "w": 1.9,
+      "h": 0.85
+     }
+    },
+    {
+     "id": "boss_shelf_4",
+     "type": "bookshelf_mahogany",
+     "x": 14.4,
+     "y": 3.95,
+     "layer": "sorted",
+     "collision": {
+      "x": 13.45,
+      "y": 3.1,
+      "w": 1.9,
+      "h": 0.85
+     }
+    },
+    {
+     "id": "boss_desk_1",
+     "type": "exec_desk",
+     "x": 9.5,
+     "y": 5.52,
+     "layer": "sorted",
+     "collision": {
+      "x": 7.6,
+      "y": 4.85,
+      "w": 3.8,
+      "h": 0.44
+     }
+    },
+    {
+     "id": "boss_bonsai_l",
+     "type": "fengshui_bonsai",
+     "x": 5.2,
+     "y": 6.0,
+     "layer": "sorted",
+     "collision": {
+      "x": 4.6,
+      "y": 5.35,
+      "w": 1.2,
+      "h": 0.65
+     }
+    },
+    {
+     "id": "boss_bonsai_r",
+     "type": "fengshui_bonsai",
+     "x": 13.8,
+     "y": 6.0,
+     "layer": "sorted",
+     "collision": {
+      "x": 13.2,
+      "y": 5.35,
+      "w": 1.2,
+      "h": 0.65
+     }
+    },
+    {
+     "id": "boss_palm_l",
+     "type": "plant_palm",
+     "x": 2.1,
+     "y": 6.6,
+     "layer": "sorted",
+     "collision": {
+      "x": 1.6,
+      "y": 5.9,
+      "w": 1.0,
+      "h": 0.7
+     }
+    },
+    {
+     "id": "boss_palm_r",
+     "type": "plant_palm",
+     "x": 16.9,
+     "y": 6.6,
+     "layer": "sorted",
+     "collision": {
+      "x": 16.4,
+      "y": 5.9,
+      "w": 1.0,
+      "h": 0.7
+     }
+    },
+    {
+     "id": "boss_sofa",
+     "type": "sofa_warm",
+     "x": 4.2,
+     "y": 10.0,
+     "layer": "sorted",
+     "collision": {
+      "x": 2.8,
+      "y": 9.2,
+      "w": 2.8,
+      "h": 0.8
+     }
+    },
+    {
+     "id": "boss_coffee",
+     "type": "coffee_table",
+     "x": 4.2,
+     "y": 11.6,
+     "layer": "sorted",
+     "collision": {
+      "x": 3.3,
+      "y": 11.0,
+      "w": 1.8,
+      "h": 0.6
+     }
+    },
+    {
+     "id": "boss_aquarium",
+     "type": "fengshui_aquarium",
+     "x": 14.8,
+     "y": 10.4,
+     "layer": "sorted",
+     "collision": {
+      "x": 13.4,
+      "y": 9.4,
+      "w": 2.8,
+      "h": 1.0
+     }
+    },
+    {
+     "id": "boss_globe",
+     "type": "brass_globe",
+     "x": 12.6,
+     "y": 10.3,
+     "layer": "sorted",
+     "collision": {
+      "x": 12.15,
+      "y": 9.7,
+      "w": 0.9,
+      "h": 0.6
+     }
+    },
+    {
+     "id": "boss_lamp",
+     "type": "floor_lamp",
+     "x": 6.3,
+     "y": 10.6,
+     "layer": "sorted",
+     "collision": {
+      "x": 5.9,
+      "y": 10.0,
+      "w": 0.8,
+      "h": 0.6
+     }
+    },
+    {
+     "id": "boss_bamboo_l",
+     "type": "fengshui_bamboo",
+     "x": 1.9,
+     "y": 13.4,
+     "layer": "sorted",
+     "collision": {
+      "x": 1.45,
+      "y": 12.75,
+      "w": 0.9,
+      "h": 0.65
+     }
+    },
+    {
+     "id": "boss_bamboo_r",
+     "type": "fengshui_bamboo",
+     "x": 17.1,
+     "y": 13.4,
+     "layer": "sorted",
+     "collision": {
+      "x": 16.65,
+      "y": 12.75,
+      "w": 0.9,
+      "h": 0.65
+     }
+    }
+   ],
+   "doors": [
+    {
+     "id": "to_lobby",
+     "x": 9,
+     "y": 14,
+     "w": 2,
+     "h": 1,
+     "target": "lobby",
+     "targetX": 14,
+     "targetY": 3,
+     "facing": "down",
+     "label": "Lobby"
+    }
+   ],
+   "desks": [
+    {
+     "x": 9,
+     "y": 4,
+     "facing": "down"
+    }
+   ],
+   "npcs": [],
+   "hangouts": [
+    {
+     "id": "boss_spot_1",
+     "zone": "boss",
+     "mood": "window",
+     "x": 16,
+     "y": 4,
+     "facing": "up",
+     "wander": 0
+    },
+    {
+     "id": "boss_spot_2",
+     "zone": "boss",
+     "mood": "chat",
+     "x": 3,
+     "y": 4,
+     "facing": "up",
+     "wander": 0
+    },
+    {
+     "id": "boss_spot_3",
+     "zone": "boss",
+     "mood": "zen",
+     "x": 14,
+     "y": 11,
+     "facing": "up",
+     "wander": 0
+    },
+    {
+     "id": "boss_spot_4",
+     "zone": "boss",
+     "mood": "lounge",
+     "x": 6,
+     "y": 12,
+     "facing": "left",
+     "wander": 0
+    },
+    {
+     "id": "boss_spot_5",
+     "zone": "boss",
+     "mood": "coffee",
+     "x": 11,
+     "y": 6,
+     "facing": "down",
+     "wander": 3
+    },
+    {
+     "id": "boss_spot_6",
+     "zone": "boss",
+     "mood": "chat",
+     "x": 6,
+     "y": 7,
+     "facing": "down",
+     "wander": 3
+    }
+   ],
+   "objects": [
+    {
+     "id": "city_window",
+     "x": 16,
+     "y": 3,
+     "name": "City View Window",
+     "text": "Warm golden hour light pours across the skyline. The whole neighborhood hums below."
+    },
+    {
+     "id": "exec_bookshelf",
+     "x": 4,
+     "y": 4,
+     "name": "Big Bookshelf",
+     "text": "Packed with leather bound volumes and one remarkably thick binder labeled Plan B."
+    },
+    {
+     "id": "brass_globe",
+     "x": 12,
+     "y": 10,
+     "name": "Brass Globe",
+     "text": "A vintage globe with tiny gold pins marking every city with great espresso."
+    }
+   ],
+   "lighting": {
+    "color": "#ffd9a0",
+    "alpha": 0.07
+   }
+  },
+  "media": {
+   "id": "media",
+   "name": "Media Studio",
+   "width": 21,
+   "height": 15,
+   "spawn": {
+    "x": 10,
+    "y": 13
+   },
+   "ground": [
+    "#####################",
+    "#WWTTTTTTTTTTTTTTTWW#",
+    "#wwBBBBBBBBBBBBBBBww#",
+    "#...................#",
+    "#...................#",
+    "#...................#",
+    "#...ccccccccccccc...#",
+    "#...ccccccccccccc...#",
+    "#...ccccccccccccc...#",
+    "#...ccccccccccccc...#",
+    "#...ccccccccccccc...#",
+    "#...ccccccccccccc...#",
+    "#...................#",
+    "#...................#",
+    "##########DD#########"
+   ],
+   "overlay": [
+    "                     ",
+    "                     ",
+    "                     ",
+    " UUSSSSSSSSSSSSSSSUU ",
+    " UU               UU ",
+    " L                   ",
+    " L                   ",
+    " L                   ",
+    " L                   ",
+    " L                   ",
+    " L                   ",
+    " L                   ",
+    " L                   ",
+    " L                   ",
+    "          vv         "
+   ],
+   "legend": {
+    ".": "floor_dev_wood",
+    "#": "wall_dev_cap",
+    "T": "wall_dev_top",
+    "B": "wall_dev_bot",
+    "W": "win_dev_top",
+    "w": "win_dev_bot",
+    "D": "door_mat_tech",
+    "S": "ov_shadow_top",
+    "L": "ov_shadow_left",
+    "U": "ov_sunbeam",
+    "c": "floor_dev_carpet",
+    "v": "ov_arrow_s"
+   },
+   "props": [
+    {
+     "id": "media_sign",
+     "type": "sign_media",
+     "x": 10.5,
+     "y": 2.45,
+     "layer": "floor"
+    },
+    {
+     "id": "media_rug",
+     "type": "rug_dev",
+     "x": 10.5,
+     "y": 9.2,
+     "layer": "floor"
+    },
+    {
+     "id": "media_clock",
+     "type": "wall_clock",
+     "x": 7.9,
+     "y": 1.95,
+     "layer": "floor"
+    },
+    {
+     "id": "media_poster",
+     "type": "framed_poster_dev",
+     "x": 13.1,
+     "y": 1.95,
+     "layer": "floor"
+    },
+    {
+     "id": "media_desk_1",
+     "type": "dev_desk_extra",
+     "x": 4.5,
+     "y": 4.52,
+     "layer": "sorted",
+     "collision": {
+      "x": 3.55,
+      "y": 3.85,
+      "w": 1.9,
+      "h": 0.44
+     }
+    },
+    {
+     "id": "media_desk_2",
+     "type": "dev_desk_art",
+     "x": 6.5,
+     "y": 4.52,
+     "layer": "sorted",
+     "collision": {
+      "x": 5.55,
+      "y": 3.85,
+      "w": 1.9,
+      "h": 0.44
+     }
+    },
+    {
+     "id": "media_desk_3",
+     "type": "dev_desk_extra",
+     "x": 14.5,
+     "y": 4.52,
+     "layer": "sorted",
+     "collision": {
+      "x": 13.55,
+      "y": 3.85,
+      "w": 1.9,
+      "h": 0.44
+     }
+    },
+    {
+     "id": "media_desk_4",
+     "type": "dev_desk_print",
+     "x": 16.5,
+     "y": 4.52,
+     "layer": "sorted",
+     "collision": {
+      "x": 15.55,
+      "y": 3.85,
+      "w": 1.9,
+      "h": 0.44
+     }
+    },
+    {
+     "id": "media_sofa",
+     "type": "sofa_warm",
+     "x": 10.5,
+     "y": 3.98,
+     "layer": "sorted",
+     "collision": {
+      "x": 9.1,
+      "y": 3.18,
+      "w": 2.8,
+      "h": 0.8
+     }
+    },
+    {
+     "id": "media_pot_l",
+     "type": "plant_potted",
+     "x": 8.5,
+     "y": 3.95,
+     "layer": "sorted",
+     "collision": {
+      "x": 8.1,
+      "y": 3.35,
+      "w": 0.8,
+      "h": 0.6
+     }
+    },
+    {
+     "id": "media_pot_r",
+     "type": "plant_potted",
+     "x": 12.5,
+     "y": 3.95,
+     "layer": "sorted",
+     "collision": {
+      "x": 12.1,
+      "y": 3.35,
+      "w": 0.8,
+      "h": 0.6
+     }
+    },
+    {
+     "id": "studio_light_l",
+     "type": "studio_light",
+     "x": 7.8,
+     "y": 8.6,
+     "layer": "sorted",
+     "collision": {
+      "x": 7.4,
+      "y": 8.0,
+      "w": 0.8,
+      "h": 0.6
+     }
+    },
+    {
+     "id": "studio_light_r",
+     "type": "studio_light",
+     "x": 13.2,
+     "y": 8.6,
+     "layer": "sorted",
+     "collision": {
+      "x": 12.8,
+      "y": 8.0,
+      "w": 0.8,
+      "h": 0.6
+     }
+    },
+    {
+     "id": "studio_chair",
+     "type": "chair_warm",
+     "x": 10.5,
+     "y": 8.6,
+     "layer": "sorted",
+     "collision": {
+      "x": 10.1,
+      "y": 8.1,
+      "w": 0.8,
+      "h": 0.5
+     }
+    },
+    {
+     "id": "studio_cam",
+     "type": "camera_rig",
+     "x": 12.3,
+     "y": 10.8,
+     "layer": "sorted",
+     "collision": {
+      "x": 11.8,
+      "y": 10.1,
+      "w": 1.0,
+      "h": 0.7
+     }
+    },
+    {
+     "id": "studio_plant",
+     "type": "plant_palm",
+     "x": 8.7,
+     "y": 10.8,
+     "layer": "sorted",
+     "collision": {
+      "x": 8.2,
+      "y": 10.1,
+      "w": 1.0,
+      "h": 0.7
+     }
+    },
+    {
+     "id": "media_monstera_l",
+     "type": "fengshui_monstera",
+     "x": 2.0,
+     "y": 7.6,
+     "layer": "sorted",
+     "collision": {
+      "x": 1.5,
+      "y": 6.9,
+      "w": 1.0,
+      "h": 0.7
+     }
+    },
+    {
+     "id": "media_monstera_r",
+     "type": "fengshui_monstera",
+     "x": 19.0,
+     "y": 7.6,
+     "layer": "sorted",
+     "collision": {
+      "x": 18.5,
+      "y": 6.9,
+      "w": 1.0,
+      "h": 0.7
+     }
+    },
+    {
+     "id": "media_screen_l",
+     "type": "fengshui_screen",
+     "x": 5.5,
+     "y": 10.4,
+     "layer": "sorted",
+     "collision": {
+      "x": 4.6,
+      "y": 9.75,
+      "w": 1.8,
+      "h": 0.65
+     }
+    },
+    {
+     "id": "media_screen_r",
+     "type": "fengshui_screen",
+     "x": 15.5,
+     "y": 10.4,
+     "layer": "sorted",
+     "collision": {
+      "x": 14.6,
+      "y": 9.75,
+      "w": 1.8,
+      "h": 0.65
+     }
+    },
+    {
+     "id": "media_bamboo_l",
+     "type": "fengshui_bamboo",
+     "x": 1.9,
+     "y": 13.4,
+     "layer": "sorted",
+     "collision": {
+      "x": 1.45,
+      "y": 12.75,
+      "w": 0.9,
+      "h": 0.65
+     }
+    },
+    {
+     "id": "media_bamboo_r",
+     "type": "fengshui_bamboo",
+     "x": 19.1,
+     "y": 13.4,
+     "layer": "sorted",
+     "collision": {
+      "x": 18.65,
+      "y": 12.75,
+      "w": 0.9,
+      "h": 0.65
+     }
+    }
+   ],
+   "doors": [
+    {
+     "id": "to_lobby",
+     "x": 10,
+     "y": 14,
+     "w": 2,
+     "h": 1,
+     "target": "lobby",
+     "targetX": 21,
+     "targetY": 3,
+     "facing": "down",
+     "label": "Lobby"
+    }
+   ],
+   "desks": [
+    {
+     "x": 4,
+     "y": 3,
+     "facing": "down"
+    },
+    {
+     "x": 6,
+     "y": 3,
+     "facing": "down"
+    },
+    {
+     "x": 14,
+     "y": 3,
+     "facing": "down"
+    },
+    {
+     "x": 16,
+     "y": 3,
+     "facing": "down"
+    }
+   ],
+   "npcs": [],
+   "hangouts": [
+    {
+     "id": "media_spot_1",
+     "zone": "media",
+     "mood": "phone",
+     "x": 2,
+     "y": 9,
+     "facing": "down",
+     "wander": 0
+    },
+    {
+     "id": "media_spot_2",
+     "zone": "media",
+     "mood": "phone",
+     "x": 10,
+     "y": 9,
+     "facing": "down",
+     "wander": 0
+    },
+    {
+     "id": "media_spot_3",
+     "zone": "media",
+     "mood": "doze",
+     "x": 10,
+     "y": 5,
+     "facing": "down",
+     "wander": 0
+    },
+    {
+     "id": "media_spot_4",
+     "zone": "media",
+     "mood": "snack",
+     "x": 5,
+     "y": 12,
+     "facing": "up",
+     "wander": 0
+    },
+    {
+     "id": "media_spot_5",
+     "zone": "media",
+     "mood": "shuffle",
+     "x": 18,
+     "y": 11,
+     "facing": "down",
+     "wander": 3
+    },
+    {
+     "id": "media_spot_6",
+     "zone": "media",
+     "mood": "snack",
+     "x": 2,
+     "y": 5,
+     "facing": "down",
+     "wander": 3
+    },
+    {
+     "id": "media_spot_7",
+     "zone": "media",
+     "mood": "window",
+     "x": 18,
+     "y": 5,
+     "facing": "down",
+     "wander": 3
+    },
+    {
+     "id": "media_spot_8",
+     "zone": "media",
+     "mood": "shuffle",
+     "x": 15,
+     "y": 8,
+     "facing": "down",
+     "wander": 3
+    }
+   ],
+   "objects": [
+    {
+     "id": "studio_camera",
+     "x": 12,
+     "y": 10,
+     "name": "Studio Camera",
+     "text": "A cinema tripod rig. The clapperboard says: Scene 1, Take 14."
+    }
+   ],
+   "lighting": {
+    "color": "#ffe5b8",
+    "alpha": 0.06
+   }
+  },
+  "server": {
+   "id": "server",
+   "name": "Server Room",
+   "width": 27,
+   "height": 16,
+   "spawn": {
+    "x": 13,
+    "y": 14
+   },
+   "ground": [
+    "###########################",
+    "#WWTTTTTTTTTTTTTTWWTTWWTWW#",
+    "#wwBBBBBBBBBBBBBBwwBBwwBww#",
+    "#..,..,..,..,..,..,..,..,.#",
+    "#,..,..,..,..,..,..,..,..,#",
+    "#.,..,..,..,..,..,..,..,..#",
+    "#..,..,..,..,..,..,..,..,.#",
+    "#,..,..,..,..,..,..,..,..,#",
+    "#.,..,..,..,..,..,..,..,..#",
+    "#..,..,..,..,..,..,..,..,.#",
+    "#,..,..,..,..,..,..,..,..,#",
+    "#.,..,..,..,..,..,..,..,..#",
+    "#..,..,..,..,..,..,..,..,.#",
+    "#,..,..,..,..,..,..,..,..,#",
+    "#.,..,..,..,..,..,..,..,..#",
+    "#############DD############"
+   ],
+   "overlay": [
+    "                           ",
+    "                           ",
+    "                           ",
+    " UUSSSSSSSSSSSSSSUUSSUUSUU ",
+    " UU              UU  UU UU ",
+    " L                         ",
+    " L                         ",
+    " L                         ",
+    " L                         ",
+    " L                         ",
+    " L                         ",
+    " L                         ",
+    " L                         ",
+    " L                         ",
+    " L                         ",
+    "             vv            "
+   ],
+   "legend": {
+    ".": "floor_oak",
+    "#": "wall_dev_cap",
+    "T": "wall_dev_top",
+    "B": "wall_dev_bot",
+    "W": "win_dev_top",
+    "w": "win_dev_bot",
+    "D": "door_mat_warm",
+    "S": "ov_shadow_top",
+    "L": "ov_shadow_left",
+    "U": "ov_sunbeam",
+    ",": "floor_oak_alt",
+    "v": "ov_arrow_s"
+   },
+   "props": [
+    {
+     "id": "server_sign",
+     "type": "sign_server",
+     "x": 13.5,
+     "y": 2.05,
+     "layer": "floor"
+    },
+    {
+     "id": "mind_rug",
+     "type": "fengshui_sage_rug",
+     "x": 13.5,
+     "y": 9.0,
+     "layer": "floor"
+    },
+    {
+     "id": "mind_side_rug_l",
+     "type": "fengshui_sage_rug",
+     "x": 5.6,
+     "y": 10.0,
+     "layer": "floor"
+    },
+    {
+     "id": "mind_side_rug_r",
+     "type": "fengshui_sage_rug",
+     "x": 21.4,
+     "y": 10.0,
+     "layer": "floor"
+    },
+    {
+     "id": "srv_monitors",
+     "type": "monitor_wall",
+     "x": 5.5,
+     "y": 2.85,
+     "layer": "floor"
+    },
+    {
+     "id": "server_desk_1",
+     "type": "bookkeeper_desk",
+     "x": 3.5,
+     "y": 4.52,
+     "layer": "sorted",
+     "collision": {
+      "x": 2.55,
+      "y": 3.85,
+      "w": 1.9,
+      "h": 0.44
+     }
+    },
+    {
+     "id": "server_desk_2",
+     "type": "qa_bench",
+     "x": 7.5,
+     "y": 4.52,
+     "layer": "sorted",
+     "collision": {
+      "x": 6.55,
+      "y": 3.85,
+      "w": 1.9,
+      "h": 0.44
+     }
+    },
+    {
+     "id": "server_desk_3",
+     "type": "sec_console",
+     "x": 11.5,
+     "y": 4.52,
+     "layer": "sorted",
+     "collision": {
+      "x": 10.05,
+      "y": 3.85,
+      "w": 2.9,
+      "h": 0.44
+     }
+    },
+    {
+     "id": "server_desk_4",
+     "type": "dev_desk_extra",
+     "x": 15.5,
+     "y": 4.52,
+     "layer": "sorted",
+     "collision": {
+      "x": 14.55,
+      "y": 3.85,
+      "w": 1.9,
+      "h": 0.44
+     }
+    },
+    {
+     "id": "server_desk_5",
+     "type": "dev_desk_extra",
+     "x": 19.5,
+     "y": 4.52,
+     "layer": "sorted",
+     "collision": {
+      "x": 18.55,
+      "y": 3.85,
+      "w": 1.9,
+      "h": 0.44
+     }
+    },
+    {
+     "id": "mind_window_sofa",
+     "type": "sofa_warm",
+     "x": 23.5,
+     "y": 4.6,
+     "layer": "sorted",
+     "collision": {
+      "x": 22.1,
+      "y": 3.8,
+      "w": 2.8,
+      "h": 0.8
+     }
+    },
+    {
+     "id": "mind_window_table",
+     "type": "side_table",
+     "x": 21.5,
+     "y": 4.6,
+     "layer": "sorted",
+     "collision": {
+      "x": 21.05,
+      "y": 4.0,
+      "w": 0.9,
+      "h": 0.6
+     }
+    },
+    {
+     "id": "mind_window_lamp",
+     "type": "floor_lamp",
+     "x": 25.4,
+     "y": 4.6,
+     "layer": "sorted",
+     "collision": {
+      "x": 25.0,
+      "y": 4.0,
+      "w": 0.8,
+      "h": 0.6
+     }
+    },
+    {
+     "id": "mind_aquarium",
+     "type": "fengshui_aquarium",
+     "x": 13.5,
+     "y": 9.1,
+     "layer": "sorted",
+     "collision": {
+      "x": 12.1,
+      "y": 8.1,
+      "w": 2.8,
+      "h": 1.0
+     }
+    },
+    {
+     "id": "mind_sofa",
+     "type": "sofa_teal",
+     "x": 5.6,
+     "y": 9.6,
+     "layer": "sorted",
+     "collision": {
+      "x": 4.2,
+      "y": 8.8,
+      "w": 2.8,
+      "h": 0.8
+     }
+    },
+    {
+     "id": "mind_tbl",
+     "type": "coffee_table",
+     "x": 5.6,
+     "y": 11.2,
+     "layer": "sorted",
+     "collision": {
+      "x": 4.7,
+      "y": 10.6,
+      "w": 1.8,
+      "h": 0.6
+     }
+    },
+    {
+     "id": "mind_chair_l",
+     "type": "armchair_leather",
+     "x": 20.1,
+     "y": 10.0,
+     "layer": "sorted",
+     "collision": {
+      "x": 19.55,
+      "y": 9.3,
+      "w": 1.1,
+      "h": 0.7
+     }
+    },
+    {
+     "id": "mind_bonsai",
+     "type": "fengshui_bonsai",
+     "x": 21.4,
+     "y": 9.9,
+     "layer": "sorted",
+     "collision": {
+      "x": 20.8,
+      "y": 9.25,
+      "w": 1.2,
+      "h": 0.65
+     }
+    },
+    {
+     "id": "mind_chair_r",
+     "type": "armchair_leather",
+     "x": 22.7,
+     "y": 10.0,
+     "layer": "sorted",
+     "collision": {
+      "x": 22.15,
+      "y": 9.3,
+      "w": 1.1,
+      "h": 0.7
+     }
+    },
+    {
+     "id": "mind_monstera_l",
+     "type": "fengshui_monstera",
+     "x": 1.9,
+     "y": 7.6,
+     "layer": "sorted",
+     "collision": {
+      "x": 1.4,
+      "y": 6.9,
+      "w": 1.0,
+      "h": 0.7
+     }
+    },
+    {
+     "id": "mind_monstera_r",
+     "type": "fengshui_monstera",
+     "x": 25.1,
+     "y": 7.6,
+     "layer": "sorted",
+     "collision": {
+      "x": 24.6,
+      "y": 6.9,
+      "w": 1.0,
+      "h": 0.7
+     }
+    },
+    {
+     "id": "mind_palm_l",
+     "type": "plant_palm",
+     "x": 9.9,
+     "y": 9.0,
+     "layer": "sorted",
+     "collision": {
+      "x": 9.4,
+      "y": 8.3,
+      "w": 1.0,
+      "h": 0.7
+     }
+    },
+    {
+     "id": "mind_palm_r",
+     "type": "plant_palm",
+     "x": 17.1,
+     "y": 9.0,
+     "layer": "sorted",
+     "collision": {
+      "x": 16.6,
+      "y": 8.3,
+      "w": 1.0,
+      "h": 0.7
+     }
+    },
+    {
+     "id": "mind_bamboo_l",
+     "type": "fengshui_bamboo",
+     "x": 1.9,
+     "y": 14.4,
+     "layer": "sorted",
+     "collision": {
+      "x": 1.45,
+      "y": 13.75,
+      "w": 0.9,
+      "h": 0.65
+     }
+    },
+    {
+     "id": "mind_bamboo_r",
+     "type": "fengshui_bamboo",
+     "x": 25.1,
+     "y": 14.4,
+     "layer": "sorted",
+     "collision": {
+      "x": 24.65,
+      "y": 13.75,
+      "w": 0.9,
+      "h": 0.65
+     }
+    },
+    {
+     "id": "mind_ficus_l",
+     "type": "plant_ficus",
+     "x": 9.9,
+     "y": 14.3,
+     "layer": "sorted",
+     "collision": {
+      "x": 9.3,
+      "y": 13.6,
+      "w": 1.2,
+      "h": 0.7
+     }
+    },
+    {
+     "id": "mind_ficus_r",
+     "type": "plant_ficus",
+     "x": 17.1,
+     "y": 14.3,
+     "layer": "sorted",
+     "collision": {
+      "x": 16.5,
+      "y": 13.6,
+      "w": 1.2,
+      "h": 0.7
+     }
+    }
+   ],
+   "doors": [
+    {
+     "id": "to_lobby",
+     "x": 13,
+     "y": 15,
+     "w": 2,
+     "h": 1,
+     "target": "lobby",
+     "targetX": 25,
+     "targetY": 3,
+     "facing": "down",
+     "label": "Lobby"
+    }
+   ],
+   "desks": [
+    {
+     "x": 3,
+     "y": 3,
+     "facing": "down"
+    },
+    {
+     "x": 7,
+     "y": 3,
+     "facing": "down"
+    },
+    {
+     "x": 11,
+     "y": 3,
+     "facing": "down"
+    },
+    {
+     "x": 15,
+     "y": 3,
+     "facing": "down"
+    },
+    {
+     "x": 19,
+     "y": 3,
+     "facing": "down"
+    }
+   ],
+   "npcs": [],
+   "hangouts": [
+    {
+     "id": "server_spot_1",
+     "zone": "server",
+     "mood": "chat",
+     "x": 5,
+     "y": 5,
+     "facing": "up",
+     "wander": 0
+    },
+    {
+     "id": "server_spot_2",
+     "zone": "server",
+     "mood": "zen",
+     "x": 13,
+     "y": 10,
+     "facing": "up",
+     "wander": 0
+    },
+    {
+     "id": "server_spot_3",
+     "zone": "server",
+     "mood": "lounge",
+     "x": 8,
+     "y": 11,
+     "facing": "left",
+     "wander": 0
+    },
+    {
+     "id": "server_spot_4",
+     "zone": "server",
+     "mood": "lounge",
+     "x": 21,
+     "y": 11,
+     "facing": "up",
+     "wander": 0
+    },
+    {
+     "id": "server_spot_5",
+     "zone": "server",
+     "mood": "coffee",
+     "x": 17,
+     "y": 5,
+     "facing": "down",
+     "wander": 3
+    },
+    {
+     "id": "server_spot_6",
+     "zone": "server",
+     "mood": "chat",
+     "x": 2,
+     "y": 12,
+     "facing": "down",
+     "wander": 3
+    },
+    {
+     "id": "server_spot_7",
+     "zone": "server",
+     "mood": "shuffle",
+     "x": 9,
+     "y": 6,
+     "facing": "down",
+     "wander": 3
+    },
+    {
+     "id": "server_spot_8",
+     "zone": "server",
+     "mood": "snack",
+     "x": 21,
+     "y": 6,
+     "facing": "down",
+     "wander": 3
+    },
+    {
+     "id": "server_spot_9",
+     "zone": "server",
+     "mood": "window",
+     "x": 13,
+     "y": 5,
+     "facing": "down",
+     "wander": 3
+    }
+   ],
+   "objects": [
+    {
+     "id": "security_monitors",
+     "x": 5,
+     "y": 3,
+     "name": "Wall Monitors",
+     "text": "Screens full of calm green graphs. Calm green graphs are the best graphs."
+    }
+   ],
+   "lighting": {
+    "color": "#ffe5b8",
+    "alpha": 0.06
+   }
+  },
+  "breakroom": {
+   "id": "breakroom",
+   "name": "Break Room",
+   "width": 32,
+   "height": 23,
+   "spawn": {
+    "x": 29,
+    "y": 10
+   },
+   "ground": [
+    "################################",
+    "#TTTTTTTTTTTTTTTTTTTWWWTWWWTTTT#",
+    "#BBBBBBBBBBBBBBBBBBBwwwBwwwBBBB#",
+    "#cccccccccc.,..,..,..,..,..,..,#",
+    "#cccccccccc..,..,..,..,..,..,..#",
+    "#cccccccccc,..,..,..,..,..,..,.#",
+    "#..,..,..,..,..,..,..,..,..,..,#",
+    "#,..,..,..,..,..,..,..,..,..,..#",
+    "#.,..,..,..,..,..,..,..,..,..,.#",
+    "#..,..,..,..,..,..,..,..,..,..,#",
+    "#,..,..,..,..,..,..,..,..,..,..D",
+    "#.,..,..,..,..,..,..,..,..,..,.D",
+    "#..,..,..,..,..,..,..,..,..,..,#",
+    "#,..,..,..,..,..,..,..,..,..,..#",
+    "#.,..,..,..,..,..,..,..,..,..,.#",
+    "#..,..,..,..,..,..,..,..,..,..,#",
+    "#,..,..,..,..,..,..,..,..,..,..#",
+    "#.,..,..,..,..,..,..,..,..,..,.#",
+    "#..,..,..,..,..,..,..,..,..,..,#",
+    "#,..,..,..,..,..,..,..,..,..,..#",
+    "#.,..,..,..,..,..,..,..,..,..,.#",
+    "#..,..,..,..,..,..,..,..,..,..,#",
+    "################################"
+   ],
+   "overlay": [
+    "                                ",
+    "                                ",
+    "                                ",
+    " SSSSSSSSSSSSSSSSSSSUUUSUUUSSSS ",
+    " L                  UUU UUU     ",
+    " L                              ",
+    " L                              ",
+    " L                              ",
+    " L                              ",
+    " L                              ",
+    " L                             >",
+    " L                             >",
+    " L                              ",
+    " L                              ",
+    " L                              ",
+    " L                              ",
+    " L                              ",
+    " L                              ",
+    " L                              ",
+    " L                              ",
+    " L                              ",
+    " L                              ",
+    "                                "
+   ],
+   "legend": {
+    ".": "floor_oak",
+    "#": "wall_warm_cap",
+    "T": "wall_warm_top",
+    "B": "wall_warm_bot",
+    "W": "win_warm_top",
+    "w": "win_warm_bot",
+    "D": "door_mat_warm",
+    "S": "ov_shadow_top",
+    "L": "ov_shadow_left",
+    "U": "ov_sunbeam",
+    ",": "floor_oak_alt",
+    "c": "floor_cafe_tile",
+    ">": "ov_arrow_e"
+   },
+   "props": [
+    {
+     "id": "brk_rug",
+     "type": "fengshui_sage_rug",
+     "x": 16.0,
+     "y": 12.6,
+     "layer": "floor"
+    },
+    {
+     "id": "brk_menu",
+     "type": "cafe_menu",
+     "x": 5.0,
+     "y": 2.85,
+     "layer": "floor"
+    },
+    {
+     "id": "brk_extinguisher",
+     "type": "fire_extinguisher",
+     "x": 10.4,
+     "y": 2.9,
+     "layer": "floor"
+    },
+    {
+     "id": "brk_art",
+     "type": "framed_art_warm",
+     "x": 12.4,
+     "y": 2.0,
+     "layer": "floor"
+    },
+    {
+     "id": "brk_clock",
+     "type": "wall_clock",
+     "x": 18.7,
+     "y": 1.95,
+     "layer": "floor"
+    },
+    {
+     "id": "brk_fridge",
+     "type": "fridge",
+     "x": 2.0,
+     "y": 4.1,
+     "layer": "sorted",
+     "collision": {
+      "x": 1.4,
+      "y": 3.2,
+      "w": 1.2,
+      "h": 0.9
+     }
+    },
+    {
+     "id": "brk_espresso",
+     "type": "espresso_bar",
+     "x": 5.0,
+     "y": 4.15,
+     "layer": "sorted",
+     "collision": {
+      "x": 3.55,
+      "y": 3.2,
+      "w": 2.9,
+      "h": 0.95
+     }
+    },
+    {
+     "id": "brk_snack",
+     "type": "snack_counter",
+     "x": 8.0,
+     "y": 4.15,
+     "layer": "sorted",
+     "collision": {
+      "x": 7.05,
+      "y": 3.3,
+      "w": 1.9,
+      "h": 0.85
+     }
+    },
+    {
+     "id": "brk_aquarium",
+     "type": "fengshui_aquarium",
+     "x": 16.0,
+     "y": 4.2,
+     "layer": "sorted",
+     "collision": {
+      "x": 14.6,
+      "y": 3.2,
+      "w": 2.8,
+      "h": 1.0
+     }
+    },
+    {
+     "id": "brk_palm_l",
+     "type": "plant_palm",
+     "x": 12.4,
+     "y": 4.1,
+     "layer": "sorted",
+     "collision": {
+      "x": 11.95,
+      "y": 3.5,
+      "w": 0.9,
+      "h": 0.6
+     }
+    },
+    {
+     "id": "brk_alcove_pot",
+     "type": "plant_potted",
+     "x": 23.5,
+     "y": 4.0,
+     "layer": "sorted",
+     "collision": {
+      "x": 23.15,
+      "y": 3.4,
+      "w": 0.7,
+      "h": 0.6
+     }
+    },
+    {
+     "id": "brk_vending",
+     "type": "vending_machine",
+     "x": 30.2,
+     "y": 4.1,
+     "layer": "sorted",
+     "collision": {
+      "x": 29.55,
+      "y": 3.3,
+      "w": 1.3,
+      "h": 0.8
+     }
+    },
+    {
+     "id": "brk_arcade",
+     "type": "arcade_cabinet",
+     "x": 28.5,
+     "y": 4.1,
+     "layer": "sorted",
+     "collision": {
+      "x": 27.85,
+      "y": 3.3,
+      "w": 1.3,
+      "h": 0.8
+     }
+    },
+    {
+     "id": "cafe_rug_ln",
+     "type": "rug_lounge",
+     "x": 5.5,
+     "y": 9.1,
+     "layer": "floor"
+    },
+    {
+     "id": "cafe_tbl_ln",
+     "type": "cafe_table",
+     "x": 5.5,
+     "y": 9.6,
+     "layer": "sorted",
+     "collision": {
+      "x": 4.55,
+      "y": 9.05,
+      "w": 1.9,
+      "h": 0.55
+     }
+    },
+    {
+     "id": "stool_ln1",
+     "type": "bistro_stool",
+     "x": 3.5,
+     "y": 9.28,
+     "layer": "sorted",
+     "collision": {
+      "x": 3.2,
+      "y": 8.98,
+      "w": 0.6,
+      "h": 0.3
+     }
+    },
+    {
+     "id": "stool_ln2",
+     "type": "bistro_stool",
+     "x": 7.5,
+     "y": 9.28,
+     "layer": "sorted",
+     "collision": {
+      "x": 7.2,
+      "y": 8.98,
+      "w": 0.6,
+      "h": 0.3
+     }
+    },
+    {
+     "id": "cafe_rug_ls",
+     "type": "rug_lounge",
+     "x": 5.5,
+     "y": 17.1,
+     "layer": "floor"
+    },
+    {
+     "id": "cafe_tbl_ls",
+     "type": "cafe_table",
+     "x": 5.5,
+     "y": 17.6,
+     "layer": "sorted",
+     "collision": {
+      "x": 4.55,
+      "y": 17.05,
+      "w": 1.9,
+      "h": 0.55
+     }
+    },
+    {
+     "id": "stool_ls1",
+     "type": "bistro_stool",
+     "x": 3.5,
+     "y": 17.28,
+     "layer": "sorted",
+     "collision": {
+      "x": 3.2,
+      "y": 16.98,
+      "w": 0.6,
+      "h": 0.3
+     }
+    },
+    {
+     "id": "stool_ls2",
+     "type": "bistro_stool",
+     "x": 7.5,
+     "y": 17.28,
+     "layer": "sorted",
+     "collision": {
+      "x": 7.2,
+      "y": 16.98,
+      "w": 0.6,
+      "h": 0.3
+     }
+    },
+    {
+     "id": "cafe_rug_rn",
+     "type": "rug_lounge",
+     "x": 26.5,
+     "y": 9.1,
+     "layer": "floor"
+    },
+    {
+     "id": "cafe_tbl_rn",
+     "type": "cafe_table",
+     "x": 26.5,
+     "y": 9.6,
+     "layer": "sorted",
+     "collision": {
+      "x": 25.55,
+      "y": 9.05,
+      "w": 1.9,
+      "h": 0.55
+     }
+    },
+    {
+     "id": "stool_rn1",
+     "type": "bistro_stool",
+     "x": 24.5,
+     "y": 9.28,
+     "layer": "sorted",
+     "collision": {
+      "x": 24.2,
+      "y": 8.98,
+      "w": 0.6,
+      "h": 0.3
+     }
+    },
+    {
+     "id": "stool_rn2",
+     "type": "bistro_stool",
+     "x": 28.5,
+     "y": 9.28,
+     "layer": "sorted",
+     "collision": {
+      "x": 28.2,
+      "y": 8.98,
+      "w": 0.6,
+      "h": 0.3
+     }
+    },
+    {
+     "id": "cafe_rug_rs",
+     "type": "rug_lounge",
+     "x": 26.5,
+     "y": 17.1,
+     "layer": "floor"
+    },
+    {
+     "id": "cafe_tbl_rs",
+     "type": "cafe_table",
+     "x": 26.5,
+     "y": 17.6,
+     "layer": "sorted",
+     "collision": {
+      "x": 25.55,
+      "y": 17.05,
+      "w": 1.9,
+      "h": 0.55
+     }
+    },
+    {
+     "id": "stool_rs1",
+     "type": "bistro_stool",
+     "x": 24.5,
+     "y": 17.28,
+     "layer": "sorted",
+     "collision": {
+      "x": 24.2,
+      "y": 16.98,
+      "w": 0.6,
+      "h": 0.3
+     }
+    },
+    {
+     "id": "stool_rs2",
+     "type": "bistro_stool",
+     "x": 28.5,
+     "y": 17.28,
+     "layer": "sorted",
+     "collision": {
+      "x": 28.2,
+      "y": 16.98,
+      "w": 0.6,
+      "h": 0.3
+     }
+    },
+    {
+     "id": "brk_sofa_l",
+     "type": "sofa_warm",
+     "x": 13.5,
+     "y": 10.25,
+     "layer": "sorted",
+     "collision": {
+      "x": 12.1,
+      "y": 9.45,
+      "w": 2.8,
+      "h": 0.8
+     }
+    },
+    {
+     "id": "brk_sofa_r",
+     "type": "sofa_teal",
+     "x": 18.5,
+     "y": 10.25,
+     "layer": "sorted",
+     "collision": {
+      "x": 17.1,
+      "y": 9.45,
+      "w": 2.8,
+      "h": 0.8
+     }
+    },
+    {
+     "id": "brk_lamp",
+     "type": "floor_lamp",
+     "x": 16.0,
+     "y": 10.0,
+     "layer": "sorted",
+     "collision": {
+      "x": 15.7,
+      "y": 9.5,
+      "w": 0.6,
+      "h": 0.5
+     }
+    },
+    {
+     "id": "brk_coffee_tbl",
+     "type": "coffee_table",
+     "x": 16.0,
+     "y": 13.6,
+     "layer": "sorted",
+     "collision": {
+      "x": 15.1,
+      "y": 13.0,
+      "w": 1.8,
+      "h": 0.6
+     }
+    },
+    {
+     "id": "brk_armchair_l",
+     "type": "armchair_leather",
+     "x": 11.5,
+     "y": 13.25,
+     "layer": "sorted",
+     "collision": {
+      "x": 10.95,
+      "y": 12.55,
+      "w": 1.1,
+      "h": 0.7
+     }
+    },
+    {
+     "id": "brk_armchair_r",
+     "type": "armchair_leather",
+     "x": 20.5,
+     "y": 13.25,
+     "layer": "sorted",
+     "collision": {
+      "x": 19.95,
+      "y": 12.55,
+      "w": 1.1,
+      "h": 0.7
+     }
+    },
+    {
+     "id": "brk_pond",
+     "type": "fengshui_koi_pond",
+     "x": 16.0,
+     "y": 19.2,
+     "layer": "sorted",
+     "collision": {
+      "x": 14.2,
+      "y": 17.4,
+      "w": 3.6,
+      "h": 1.8
+     }
+    },
+    {
+     "id": "brk_bamboo_l",
+     "type": "fengshui_bamboo",
+     "x": 11.6,
+     "y": 19.3,
+     "layer": "sorted",
+     "collision": {
+      "x": 11.15,
+      "y": 18.65,
+      "w": 0.9,
+      "h": 0.65
+     }
+    },
+    {
+     "id": "brk_bamboo_r",
+     "type": "fengshui_bamboo",
+     "x": 20.4,
+     "y": 19.3,
+     "layer": "sorted",
+     "collision": {
+      "x": 19.95,
+      "y": 18.65,
+      "w": 0.9,
+      "h": 0.65
+     }
+    },
+    {
+     "id": "brk_bonsai",
+     "type": "fengshui_bonsai",
+     "x": 16.0,
+     "y": 21.4,
+     "layer": "sorted",
+     "collision": {
+      "x": 15.4,
+      "y": 20.75,
+      "w": 1.2,
+      "h": 0.65
+     }
+    },
+    {
+     "id": "brk_monstera_l",
+     "type": "fengshui_monstera",
+     "x": 2,
+     "y": 21.4,
+     "layer": "sorted",
+     "collision": {
+      "x": 1.5,
+      "y": 20.7,
+      "w": 1.0,
+      "h": 0.7
+     }
+    },
+    {
+     "id": "brk_screen_l",
+     "type": "fengshui_screen",
+     "x": 5.5,
+     "y": 21.4,
+     "layer": "sorted",
+     "collision": {
+      "x": 4.6,
+      "y": 20.75,
+      "w": 1.8,
+      "h": 0.65
+     }
+    },
+    {
+     "id": "brk_screen_in_l",
+     "type": "fengshui_screen",
+     "x": 10.5,
+     "y": 21.4,
+     "layer": "sorted",
+     "collision": {
+      "x": 9.6,
+      "y": 20.75,
+      "w": 1.8,
+      "h": 0.65
+     }
+    },
+    {
+     "id": "brk_monstera_r",
+     "type": "fengshui_monstera",
+     "x": 30,
+     "y": 21.4,
+     "layer": "sorted",
+     "collision": {
+      "x": 29.5,
+      "y": 20.7,
+      "w": 1.0,
+      "h": 0.7
+     }
+    },
+    {
+     "id": "brk_screen_r",
+     "type": "fengshui_screen",
+     "x": 26.5,
+     "y": 21.4,
+     "layer": "sorted",
+     "collision": {
+      "x": 25.6,
+      "y": 20.75,
+      "w": 1.8,
+      "h": 0.65
+     }
+    },
+    {
+     "id": "brk_screen_in_r",
+     "type": "fengshui_screen",
+     "x": 21.5,
+     "y": 21.4,
+     "layer": "sorted",
+     "collision": {
+      "x": 20.6,
+      "y": 20.75,
+      "w": 1.8,
+      "h": 0.65
+     }
+    }
+   ],
+   "doors": [
+    {
+     "id": "to_lobby",
+     "x": 31,
+     "y": 10,
+     "w": 1,
+     "h": 2,
+     "target": "lobby",
+     "targetX": 1,
+     "targetY": 8,
+     "facing": "right",
+     "label": "Lobby"
+    }
+   ],
+   "desks": [],
+   "npcs": [],
+   "hangouts": [
+    {
+     "id": "breakroom_spot_1",
+     "zone": "breakroom",
+     "mood": "coffee",
+     "x": 3,
+     "y": 5,
+     "facing": "right",
+     "wander": 0
+    },
+    {
+     "id": "breakroom_spot_2",
+     "zone": "breakroom",
+     "mood": "coffee",
+     "x": 5,
+     "y": 5,
+     "facing": "left",
+     "wander": 0
+    },
+    {
+     "id": "breakroom_spot_3",
+     "zone": "breakroom",
+     "mood": "coffee",
+     "x": 7,
+     "y": 5,
+     "facing": "up",
+     "wander": 0
+    },
+    {
+     "id": "breakroom_spot_4",
+     "zone": "breakroom",
+     "mood": "coffee",
+     "x": 9,
+     "y": 5,
+     "facing": "down",
+     "wander": 0
+    },
+    {
+     "id": "breakroom_spot_5",
+     "zone": "breakroom",
+     "mood": "zen",
+     "x": 14,
+     "y": 5,
+     "facing": "up",
+     "wander": 0
+    },
+    {
+     "id": "breakroom_spot_6",
+     "zone": "breakroom",
+     "mood": "zen",
+     "x": 17,
+     "y": 5,
+     "facing": "up",
+     "wander": 0
+    },
+    {
+     "id": "breakroom_spot_7",
+     "zone": "breakroom",
+     "mood": "phone",
+     "x": 22,
+     "y": 4,
+     "facing": "down",
+     "wander": 0
+    },
+    {
+     "id": "breakroom_spot_8",
+     "zone": "breakroom",
+     "mood": "window",
+     "x": 24,
+     "y": 4,
+     "facing": "up",
+     "wander": 0
+    },
+    {
+     "id": "breakroom_spot_9",
+     "zone": "breakroom",
+     "mood": "doze",
+     "x": 26,
+     "y": 4,
+     "facing": "down",
+     "wander": 0
+    },
+    {
+     "id": "breakroom_spot_10",
+     "zone": "breakroom",
+     "mood": "arcade",
+     "x": 28,
+     "y": 5,
+     "facing": "up",
+     "wander": 0
+    },
+    {
+     "id": "breakroom_spot_11",
+     "zone": "breakroom",
+     "mood": "snack",
+     "x": 30,
+     "y": 5,
+     "facing": "up",
+     "wander": 0
+    },
+    {
+     "id": "breakroom_spot_12",
+     "zone": "breakroom",
+     "mood": "chat",
+     "x": 3,
+     "y": 9,
+     "facing": "right",
+     "wander": 0
+    },
+    {
+     "id": "breakroom_spot_13",
+     "zone": "breakroom",
+     "mood": "snack",
+     "x": 5,
+     "y": 8,
+     "facing": "down",
+     "wander": 0
+    },
+    {
+     "id": "breakroom_spot_14",
+     "zone": "breakroom",
+     "mood": "chat",
+     "x": 7,
+     "y": 9,
+     "facing": "left",
+     "wander": 0
+    },
+    {
+     "id": "breakroom_spot_15",
+     "zone": "breakroom",
+     "mood": "chat",
+     "x": 24,
+     "y": 9,
+     "facing": "right",
+     "wander": 0
+    },
+    {
+     "id": "breakroom_spot_16",
+     "zone": "breakroom",
+     "mood": "snack",
+     "x": 26,
+     "y": 8,
+     "facing": "down",
+     "wander": 0
+    },
+    {
+     "id": "breakroom_spot_17",
+     "zone": "breakroom",
+     "mood": "phone",
+     "x": 28,
+     "y": 9,
+     "facing": "left",
+     "wander": 0
+    },
+    {
+     "id": "breakroom_spot_18",
+     "zone": "breakroom",
+     "mood": "doze",
+     "x": 12,
+     "y": 10,
+     "facing": "down",
+     "wander": 0
+    },
+    {
+     "id": "breakroom_spot_19",
+     "zone": "breakroom",
+     "mood": "lounge",
+     "x": 14,
+     "y": 10,
+     "facing": "down",
+     "wander": 0
+    },
+    {
+     "id": "breakroom_spot_20",
+     "zone": "breakroom",
+     "mood": "lounge",
+     "x": 17,
+     "y": 10,
+     "facing": "down",
+     "wander": 0
+    },
+    {
+     "id": "breakroom_spot_21",
+     "zone": "breakroom",
+     "mood": "doze",
+     "x": 19,
+     "y": 10,
+     "facing": "down",
+     "wander": 0
+    },
+    {
+     "id": "breakroom_spot_22",
+     "zone": "breakroom",
+     "mood": "lounge",
+     "x": 11,
+     "y": 13,
+     "facing": "down",
+     "wander": 0
+    },
+    {
+     "id": "breakroom_spot_23",
+     "zone": "breakroom",
+     "mood": "chat",
+     "x": 14,
+     "y": 13,
+     "facing": "right",
+     "wander": 0
+    },
+    {
+     "id": "breakroom_spot_24",
+     "zone": "breakroom",
+     "mood": "chat",
+     "x": 17,
+     "y": 13,
+     "facing": "left",
+     "wander": 0
+    },
+    {
+     "id": "breakroom_spot_25",
+     "zone": "breakroom",
+     "mood": "phone",
+     "x": 20,
+     "y": 13,
+     "facing": "down",
+     "wander": 0
+    },
+    {
+     "id": "breakroom_spot_26",
+     "zone": "breakroom",
+     "mood": "zen",
+     "x": 14,
+     "y": 16,
+     "facing": "down",
+     "wander": 0
+    },
+    {
+     "id": "breakroom_spot_27",
+     "zone": "breakroom",
+     "mood": "zen",
+     "x": 17,
+     "y": 16,
+     "facing": "down",
+     "wander": 0
+    },
+    {
+     "id": "breakroom_spot_28",
+     "zone": "breakroom",
+     "mood": "zen",
+     "x": 13,
+     "y": 18,
+     "facing": "right",
+     "wander": 0
+    },
+    {
+     "id": "breakroom_spot_29",
+     "zone": "breakroom",
+     "mood": "zen",
+     "x": 18,
+     "y": 18,
+     "facing": "left",
+     "wander": 0
+    },
+    {
+     "id": "breakroom_spot_30",
+     "zone": "breakroom",
+     "mood": "chat",
+     "x": 3,
+     "y": 17,
+     "facing": "right",
+     "wander": 0
+    },
+    {
+     "id": "breakroom_spot_31",
+     "zone": "breakroom",
+     "mood": "snack",
+     "x": 5,
+     "y": 16,
+     "facing": "down",
+     "wander": 0
+    },
+    {
+     "id": "breakroom_spot_32",
+     "zone": "breakroom",
+     "mood": "chat",
+     "x": 7,
+     "y": 17,
+     "facing": "left",
+     "wander": 0
+    },
+    {
+     "id": "breakroom_spot_33",
+     "zone": "breakroom",
+     "mood": "chat",
+     "x": 24,
+     "y": 17,
+     "facing": "right",
+     "wander": 0
+    },
+    {
+     "id": "breakroom_spot_34",
+     "zone": "breakroom",
+     "mood": "snack",
+     "x": 26,
+     "y": 16,
+     "facing": "down",
+     "wander": 0
+    },
+    {
+     "id": "breakroom_spot_35",
+     "zone": "breakroom",
+     "mood": "phone",
+     "x": 28,
+     "y": 17,
+     "facing": "left",
+     "wander": 0
+    }
+   ],
+   "objects": [
+    {
+     "id": "espresso_bar",
+     "x": 5,
+     "y": 4,
+     "name": "Espresso Bar",
+     "text": "A gleaming espresso machine, warm croissants under glass and a jar of beans labeled Morning Fuel."
+    },
+    {
+     "id": "office_fridge",
+     "x": 1.5,
+     "y": 3.6,
+     "name": "Office Fridge",
+     "text": "Covered in cheerful magnets. A note inside says: this lunch has a name on it, and it is not yours."
+    },
+    {
+     "id": "arcade_cabinet",
+     "x": 28,
+     "y": 3.6,
+     "name": "Retro Arcade Cabinet",
+     "text": "A glowing screen on attract mode. Every high score on the board reads ACE."
+    },
+    {
+     "id": "fire_extinguisher",
+     "x": 10,
+     "y": 3,
+     "name": "Fire Extinguisher",
+     "text": "Freshly inspected and polished. The note beside it says: zero fires today, nice work everyone."
+    },
+    {
+     "id": "break_koi_pond",
+     "x": 15.5,
+     "y": 18,
+     "name": "Koi Pond",
+     "text": "Slow orange fish drift in circles. None of them has a deadline."
+    },
+    {
+     "id": "break_aquarium",
+     "x": 15.5,
+     "y": 3.6,
+     "name": "Aquarium",
+     "text": "Tiny bright fish hold a standing meeting. It never ends and nobody minds."
+    }
+   ],
+   "lighting": {
+    "color": "#ffb870",
+    "alpha": 0.09
+   }
+  }
+ }
+}

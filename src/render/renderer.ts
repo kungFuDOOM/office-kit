@@ -1,0 +1,624 @@
+import type { CharacterDef, DoorDef, Facing, MapDef, PropPlacement, Vec2, WorldData } from '../types';
+import { CRACK_AT, SWING_TIME } from '../sim/whip';
+import type { ImageMap } from './assets';
+import { placeBubble, type Rect } from './bubble';
+import { cameraAxis, pickScale, type View } from './camera';
+import {
+  drawBurst,
+  drawMood,
+  drawPuff,
+  drawSwarm,
+  drawTyping,
+  drawWorkBadge,
+  type MoodPicture,
+  type Pen,
+} from './liveFx';
+import { swingFrame, type OverlayName, type SheetDef, type WhipArt } from './whipArt';
+
+const BACKDROP = '#1b1410';
+const WALK_FPS = 8;
+const IDLE_FPS = 2;
+const DOOR_LABEL_RANGE = 3.2;
+const OVERLAY_FPS = 3;
+/** Height, in art pixels, kept free for the picture above a head. */
+const OVERLAY_ROOM = 32;
+/** Empty art pixels at the top of a character frame, above even the tallest hair. */
+const HEAD_GAP = 8;
+/** Half the width, in art pixels, a speech bubble leaves free for its speaker. */
+const SPEAKER_HALF = 16;
+/** How long an impact spark lasts. */
+export const SPARK_TIME = 0.28;
+const BUBBLE_FADE = 0.25;
+
+/** Stand-ins for missing pictures. */
+const OVERLAY_TEXT: Readonly<Record<OverlayName, string>> = {
+  zzz: 'Zzz',
+  phone: 'scroll...',
+  slacking: 'so slow...',
+  startled: '!!',
+  annoyed: '#@!',
+  hustle: '>>>',
+};
+const UI_FONT = 'ui-rounded, "Trebuchet MS", "Segoe UI", system-ui, sans-serif';
+
+export interface Actor {
+  id: string;
+  x: number;
+  y: number;
+  facing: Facing;
+  moving: boolean;
+  animTime: number;
+  color: string;
+  /** Picture above the head. */
+  overlay?: OverlayName | null;
+  /** Art pixels off the ground, and sideways. The shadow stays put. */
+  lift?: number;
+  shake?: number;
+  /** Set for someone who is really working right now: the size of their swarm, and if it just grew. */
+  work?: { swarm: number; busy: boolean } | null;
+  /** Set for someone on a break, with a number from 0 to 1 that keeps the pictures of a crowd out of step. */
+  mood?: { picture: MoodPicture; phase: number } | null;
+}
+
+/** A short effect around somebody's feet. */
+export interface Effect {
+  kind: 'burst' | 'puff';
+  x: number;
+  y: number;
+  /** Seconds since it began. */
+  age: number;
+  swarm: number;
+}
+
+export interface Spark {
+  x: number;
+  y: number;
+  lift: number;
+  /** Seconds since the hit. */
+  age: number;
+}
+
+export interface Bubble {
+  x: number;
+  y: number;
+  /** Height above the point, in art pixels. */
+  lift: number;
+  text: string;
+  secondsLeft: number;
+}
+
+export interface Marker {
+  x: number;
+  y: number;
+  /** Height above the point, in art pixels. */
+  lift: number;
+  /** None shows only the name, for when something else is above the head already. */
+  symbol: 'new' | 'talk' | 'look' | 'laptop' | 'none';
+  label: string;
+}
+
+/** A laptop on a desk whose own picture has no screen. */
+export interface DeskLaptop {
+  /** Where the desk stands. */
+  x: number;
+  y: number;
+  /** Art pixels from there to the bottom center of the laptop. */
+  offset: Vec2;
+}
+
+export interface Scene {
+  map: MapDef;
+  laptops: readonly DeskLaptop[];
+  actors: readonly Actor[];
+  player: Actor;
+  marker: Marker | null;
+  /** Seconds into the player's whip swing. */
+  swing: number | null;
+  sparks: readonly Spark[];
+  effects?: readonly Effect[];
+  bubbles: readonly Bubble[];
+  /** 0 to 1, slides the view so speakers stay clear of the dialogue panel. */
+  dialogue: number;
+  time: number;
+}
+
+type Drawable = { y: number; order: number; prop?: PropPlacement; laptop?: DeskLaptop; actor?: Actor };
+
+export class Renderer {
+  private readonly ctx: CanvasRenderingContext2D;
+  private view: View = { width: 1, height: 1, scale: 1 };
+  private dpr = 1;
+  private readonly floors = new Map<string, HTMLCanvasElement>();
+  private whipArt: WhipArt | null = null;
+  private reducedMotion = false;
+  private hud: () => readonly Rect[] = () => [];
+  private camX = 0;
+  private camY = 0;
+
+  constructor(
+    private readonly canvas: HTMLCanvasElement,
+    private readonly world: WorldData,
+    private readonly images: ImageMap,
+  ) {
+    const ctx = canvas.getContext('2d', { alpha: false });
+    if (!ctx) throw new Error('This browser does not support Canvas 2D.');
+    this.ctx = ctx;
+  }
+
+  resize(cssW: number, cssH: number, devicePixelRatio: number): void {
+    this.dpr = Math.min(Math.max(devicePixelRatio || 1, 1), 3);
+    const width = Math.max(1, Math.round(cssW * this.dpr));
+    const height = Math.max(1, Math.round(cssH * this.dpr));
+    if (this.canvas.width !== width || this.canvas.height !== height) {
+      this.canvas.width = width;
+      this.canvas.height = height;
+    }
+    const small = Math.min(cssW, cssH) < 500;
+    this.view = { width, height, scale: pickScale(width, height, this.world.tileSize, small) };
+  }
+
+  setWhipArt(art: WhipArt | null): void {
+    this.whipArt = art;
+  }
+
+  /** Keeps lamps lit and props still. Can change at any time. */
+  setReducedMotion(reduced: boolean): void {
+    this.reducedMotion = reduced;
+  }
+
+  /** Where the interface covers the game right now, in css pixels. Only asked for while somebody speaks. */
+  setHud(hud: () => readonly Rect[]): void {
+    this.hud = hud;
+  }
+
+  characterHeight(id: string): number {
+    return this.world.characters[id]?.anchorY ?? 46;
+  }
+
+  /** True when somebody standing there is in the picture right now, from the feet to the picture above the head. */
+  shows(id: string, x: number, y: number): boolean {
+    const at = this.toScreen(x, y);
+    const { width, height, scale } = this.view;
+    const half = SPEAKER_HALF * scale;
+    return at.x >= half && at.x <= width - half && at.y <= height && at.y >= (this.characterHeight(id) - HEAD_GAP + OVERLAY_ROOM) * scale;
+  }
+
+  draw(scene: Scene): void {
+    const { ctx, view } = this;
+    const { map, player } = scene;
+    const unit = this.world.tileSize * view.scale;
+
+    this.camX = cameraAxis(Math.round(player.x * unit), view.width, map.width * unit);
+    this.camY = cameraAxis(Math.round(player.y * unit), view.height, map.height * unit);
+    const lowest = Math.round(player.y * unit - view.height * 0.46);
+    if (lowest > this.camY) this.camY += Math.round((lowest - this.camY) * scene.dialogue);
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1;
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = BACKDROP;
+    ctx.fillRect(0, 0, view.width, view.height);
+
+    const floor = this.floorFor(map);
+    ctx.drawImage(floor, -this.camX, -this.camY, floor.width * view.scale, floor.height * view.scale);
+
+    const drawables: Drawable[] = [];
+    for (const prop of map.props) if (prop.layer === 'sorted') drawables.push({ y: prop.y, order: 0, prop });
+    for (const laptop of scene.laptops) drawables.push({ y: laptop.y, order: 1, laptop });
+    for (const actor of scene.actors) drawables.push({ y: actor.y, order: 2, actor });
+    drawables.push({ y: player.y, order: 3, actor: player });
+    drawables.sort((a, b) => a.y - b.y || a.order - b.order);
+    for (const item of drawables) if (item.actor) this.drawShadow(item.actor);
+    for (const item of drawables) {
+      if (item.prop) this.drawProp(item.prop);
+      else if (item.laptop) this.drawLaptop(item.laptop);
+      else if (item.actor === player && scene.swing !== null) this.drawSwing(player, scene.swing);
+      else if (item.actor) {
+        const { work } = item.actor;
+        if (work) drawSwarm(this.penAt(item.actor, scene.time), work.swarm, work.busy, false);
+        this.drawActor(item.actor);
+      }
+    }
+    for (const prop of map.props) if (prop.layer === 'above') this.drawProp(prop);
+
+    if (map.lighting && map.lighting.alpha > 0) {
+      ctx.globalAlpha = Math.min(map.lighting.alpha, 1);
+      ctx.fillStyle = map.lighting.color;
+      ctx.fillRect(-this.camX, -this.camY, map.width * unit, map.height * unit);
+      ctx.globalAlpha = 1;
+    }
+
+    for (const actor of scene.actors) this.drawLive(actor, scene.time);
+    for (const effect of scene.effects ?? []) {
+      const pen = this.penAt(effect, scene.time);
+      if (effect.kind === 'burst') drawBurst(pen, effect.age, effect.swarm);
+      else drawPuff(pen, effect.age);
+    }
+    for (const door of map.doors) this.drawDoorLabel(door, player);
+    for (const actor of scene.actors) if (actor.overlay) this.drawOverlay(actor, actor.overlay, scene.time);
+    for (const spark of scene.sparks) this.drawSpark(spark);
+    if (scene.marker) this.drawMarker(scene.marker, scene.time);
+    this.drawBubbles(scene.bubbles);
+  }
+
+  /** Ground, overlay and still floor props never change, so each room is flattened once. */
+  private floorFor(map: MapDef): HTMLCanvasElement {
+    const cached = this.floors.get(map.id);
+    if (cached) return cached;
+    const size = this.world.tileSize;
+    const canvas = document.createElement('canvas');
+    canvas.width = map.width * size;
+    canvas.height = map.height * size;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return canvas;
+    ctx.imageSmoothingEnabled = false;
+    for (const rows of [map.ground, map.overlay]) {
+      if (!rows) continue;
+      for (let y = 0; y < map.height; y++) {
+        for (let x = 0; x < map.width; x++) {
+          const char = rows[y]?.[x] ?? ' ';
+          const tile = this.world.tiles[map.legend[char] ?? ''];
+          if (!tile) continue;
+          const image = this.images.get(tile.image);
+          if (image) {
+            ctx.drawImage(image, x * size, y * size, size, size);
+          } else {
+            ctx.fillStyle = tile.solid ? '#5b4334' : (x + y) % 2 ? '#b98d5f' : '#c0956a';
+            ctx.fillRect(x * size, y * size, size, size);
+          }
+        }
+      }
+    }
+    for (const prop of map.props) {
+      if (prop.layer !== 'floor') continue;
+      const def = this.world.props[prop.type];
+      const image = def && this.images.get(def.image);
+      if (!def || !image) continue;
+      const left = Math.round(prop.x * size - def.anchorX);
+      const top = Math.round(prop.y * size - def.anchorY);
+      ctx.drawImage(image, left, top, def.width, def.height);
+    }
+    this.floors.set(map.id, canvas);
+    return canvas;
+  }
+
+  private toScreen(x: number, y: number): Vec2 {
+    const unit = this.world.tileSize * this.view.scale;
+    return { x: Math.round(x * unit) - this.camX, y: Math.round(y * unit) - this.camY };
+  }
+
+  private drawProp(prop: PropPlacement): void {
+    const def = this.world.props[prop.type];
+    const image = def && this.images.get(def.image);
+    if (!def || !image) return;
+    const { scale } = this.view;
+    const at = this.toScreen(prop.x, prop.y);
+    const left = at.x - Math.round(def.anchorX * scale);
+    const top = at.y - Math.round(def.anchorY * scale);
+    const width = def.width * scale;
+    const height = def.height * scale;
+    if (left > this.view.width || top > this.view.height || left + width < 0 || top + height < 0) return;
+    this.ctx.drawImage(image, left, top, width, height);
+  }
+
+  /** 20 by 15 art pixels, in the style of the laptop on the spare desk. */
+  private drawLaptop(laptop: DeskLaptop): void {
+    const { ctx } = this;
+    const { scale } = this.view;
+    const at = this.toScreen(laptop.x, laptop.y);
+    at.x += Math.round(laptop.offset.x * scale);
+    at.y += Math.round(laptop.offset.y * scale);
+    const box = (x: number, y: number, w: number, h: number, color: string): void => {
+      ctx.fillStyle = color;
+      ctx.fillRect(at.x + x * scale, at.y + y * scale, w * scale, h * scale);
+    };
+    box(-8, -15, 16, 12, '#2b1a14');
+    box(-7, -14, 14, 10, '#38bdf8');
+    box(-7, -14, 14, 1, '#7dd3fc');
+    box(-5, -11, 6, 1, '#f0f9ff');
+    box(-5, -9, 9, 1, '#f0f9ff');
+    box(-5, -7, 4, 1, '#f0f9ff');
+    box(-10, -4, 20, 4, '#2b1a14');
+    box(-9, -3, 18, 2, '#94a3b8');
+  }
+
+  private drawShadow(actor: Actor): void {
+    const { ctx } = this;
+    const { scale } = this.view;
+    const at = this.toScreen(actor.x, actor.y);
+    ctx.fillStyle = 'rgba(30, 16, 8, 0.2)';
+    ctx.beginPath();
+    ctx.ellipse(at.x, at.y, 10 * scale, 4 * scale, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  private drawActor(actor: Actor): void {
+    const { ctx } = this;
+    const { scale } = this.view;
+    const at = this.toScreen(actor.x, actor.y);
+    at.x += Math.round((actor.shake ?? 0) * scale);
+    at.y -= Math.round((actor.lift ?? 0) * scale);
+    const def: CharacterDef | undefined = this.world.characters[actor.id];
+    const sheet = def && this.images.get(def.sheet);
+    if (!def || !sheet) {
+      ctx.fillStyle = actor.color;
+      ctx.fillRect(at.x - 8 * scale, at.y - 20 * scale, 16 * scale, 20 * scale);
+      ctx.fillStyle = '#f2c9a0';
+      ctx.fillRect(at.x - 10 * scale, at.y - 38 * scale, 20 * scale, 18 * scale);
+      return;
+    }
+    const frames = def.animations[actor.moving ? 'walk' : 'idle'][actor.facing];
+    const fps = actor.moving ? WALK_FPS : IDLE_FPS;
+    const frame = frames[Math.floor(actor.animTime * fps) % Math.max(frames.length, 1)] ?? [0, 0];
+    ctx.drawImage(
+      sheet,
+      frame[0] * def.frameWidth,
+      frame[1] * def.frameHeight,
+      def.frameWidth,
+      def.frameHeight,
+      at.x - Math.round(def.anchorX * scale),
+      at.y - Math.round(def.anchorY * scale),
+      def.frameWidth * scale,
+      def.frameHeight * scale,
+    );
+  }
+
+  private drawFrame(def: SheetDef, frame: readonly [number, number] | undefined, at: Vec2): boolean {
+    const image = this.whipArt?.images.get(def.sheet);
+    if (!image || !frame) return false;
+    const { scale } = this.view;
+    this.ctx.drawImage(
+      image,
+      frame[0] * def.frameWidth,
+      frame[1] * def.frameHeight,
+      def.frameWidth,
+      def.frameHeight,
+      at.x - Math.round(def.anchorX * scale),
+      at.y - Math.round(def.anchorY * scale),
+      def.frameWidth * scale,
+      def.frameHeight * scale,
+    );
+    return true;
+  }
+
+  private drawSwing(player: Actor, time: number): void {
+    const art = this.whipArt?.player;
+    const at = this.toScreen(player.x, player.y);
+    if (art) {
+      const frames = art.animations[player.facing];
+      const index = swingFrame(frames.length, art.crackFrame, time, CRACK_AT, SWING_TIME);
+      if (this.drawFrame(art, frames[index], at)) return;
+    }
+    if (player.facing !== 'up') this.drawActor(player);
+    this.drawLash(player.facing, time, at);
+    if (player.facing === 'up') this.drawActor(player);
+  }
+
+  /** A plain curve, curled up behind the shoulder until the crack. */
+  private drawLash(facing: Facing, time: number, at: Vec2): void {
+    const { ctx } = this;
+    const { scale } = this.view;
+    const dx = facing === 'left' ? -1 : facing === 'right' ? 1 : 0;
+    const dy = facing === 'up' ? -1 : facing === 'down' ? 1 : 0;
+    const reach = time < CRACK_AT ? -22 : 58 * (1 - ((time - CRACK_AT) / (SWING_TIME - CRACK_AT)) * 0.6);
+    const hand = { x: at.x + (dx * 8 + (dx ? 0 : 9)) * scale, y: at.y - 20 * scale };
+    ctx.strokeStyle = '#6b3a1e';
+    ctx.lineWidth = 2 * scale;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(hand.x, hand.y);
+    ctx.quadraticCurveTo(
+      hand.x + dx * reach * 0.5 * scale,
+      hand.y + (dy * reach * 0.5 - 22) * scale,
+      hand.x + dx * reach * scale,
+      hand.y + dy * reach * scale,
+    );
+    ctx.stroke();
+  }
+
+  private penAt({ x, y }: Vec2, time: number): Pen {
+    return { ctx: this.ctx, scale: this.view.scale, at: this.toScreen(x, y), time, still: this.reducedMotion };
+  }
+
+  /** Everything the live status adds on top of a coworker. */
+  private drawLive(actor: Actor, time: number): void {
+    const { work, mood } = actor;
+    if (!work && !mood) return;
+    const pen = this.penAt(actor, time);
+    const height = this.characterHeight(actor.id) - HEAD_GAP + 2;
+    if (work) {
+      if (work.swarm > 0 || work.busy) drawTyping(pen, work.swarm, work.busy);
+      drawSwarm(pen, work.swarm, work.busy, true);
+      if (!actor.overlay) drawWorkBadge(pen, height, work.swarm, work.busy);
+    } else if (mood && !actor.overlay) drawMood(pen, height, mood.picture, mood.phase);
+  }
+
+  private drawOverlay(actor: Actor, name: OverlayName, time: number): void {
+    const { scale } = this.view;
+    const at = this.toScreen(actor.x, actor.y);
+    at.y -= Math.round((this.characterHeight(actor.id) - HEAD_GAP + (actor.lift ?? 0)) * scale);
+    const art = this.whipArt?.overlays[name];
+    if (art && this.drawFrame(art, art.frames[Math.floor(time * OVERLAY_FPS) % art.frames.length], at)) return;
+    this.drawTag(OVERLAY_TEXT[name], at.x, at.y - 10 * scale, 1);
+  }
+
+  private drawSpark(spark: Spark): void {
+    const { ctx } = this;
+    const { scale } = this.view;
+    const at = this.toScreen(spark.x, spark.y);
+    at.y -= Math.round(spark.lift * scale);
+    const progress = Math.min(spark.age / SPARK_TIME, 1);
+    const art = this.whipArt?.spark;
+    if (art) {
+      const index = Math.min(Math.floor(progress * art.frames.length), art.frames.length - 1);
+      if (this.drawFrame(art, art.frames[index], at)) return;
+    }
+    ctx.globalAlpha = 1 - progress;
+    ctx.fillStyle = '#ffd95e';
+    for (let i = 0; i < 8; i++) {
+      const angle = (i * Math.PI) / 4;
+      const distance = (4 + progress * 12) * scale;
+      const side = (i % 2 ? 2 : 4) * scale;
+      ctx.fillRect(
+        Math.round(at.x + Math.cos(angle) * distance - side / 2),
+        Math.round(at.y + Math.sin(angle) * distance - side / 2),
+        side,
+        side,
+      );
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  private drawBubbles(bubbles: readonly Bubble[]): void {
+    if (bubbles.length === 0) return;
+    const { dpr } = this;
+    const hud = this.hud().map(({ left, top, width, height }) => ({
+      left: left * dpr,
+      top: top * dpr,
+      width: width * dpr,
+      height: height * dpr,
+    }));
+    const placed: Rect[] = [];
+    for (const bubble of bubbles) placed.push(this.drawBubble(bubble, hud, placed));
+  }
+
+  private drawBubble(bubble: Bubble, hud: readonly Rect[], others: readonly Rect[]): Rect {
+    const { ctx, dpr, view } = this;
+    const at = this.toScreen(bubble.x, bubble.y);
+    const size = Math.round(14 * dpr);
+    ctx.font = `700 ${size}px ${UI_FONT}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const margin = Math.round(8 * dpr);
+    const widest = Math.min(190 * dpr, view.width - margin * 4);
+    const lines: string[] = [];
+    for (const word of bubble.text.split(' ')) {
+      const last = lines.at(-1);
+      const longer = last === undefined ? word : `${last} ${word}`;
+      if (last !== undefined && ctx.measureText(longer).width > widest) lines.push(word);
+      else lines[Math.max(lines.length - 1, 0)] = longer;
+    }
+    const lineHeight = Math.round(size * 1.25);
+    const width = Math.ceil(Math.max(...lines.map((line) => ctx.measureText(line).width))) + margin * 2;
+    const height = lines.length * lineHeight + margin;
+    const tail = Math.round(7 * dpr);
+    const edge = Math.round(2 * dpr);
+    const headTop = at.y - (bubble.lift - HEAD_GAP) * view.scale;
+    const speakerTop = headTop - OVERLAY_ROOM * view.scale;
+    const { left, top, tail: side } = placeBubble(width, height, {
+      width: view.width,
+      height: view.height,
+      gap: margin,
+      speaker: {
+        left: at.x - SPEAKER_HALF * view.scale,
+        top: speakerTop,
+        width: SPEAKER_HALF * 2 * view.scale,
+        height: at.y - speakerTop,
+      },
+      hud,
+      others,
+    });
+    // The tail points at the head, as far as its side of the bubble reaches.
+    const tipX = Math.min(Math.max(at.x, left + tail * 2), left + width - tail * 2);
+    const tipY = Math.min(Math.max(headTop, top + tail * 2), top + height - tail * 2);
+
+    ctx.globalAlpha = Math.min(Math.max(bubble.secondsLeft / BUBBLE_FADE, 0), 1);
+    for (const [grow, color] of [[edge, '#3a2418'], [0, '#fff7e2']] as const) {
+      ctx.fillStyle = color;
+      ctx.fillRect(left - grow, top - grow, width + grow * 2, height + grow * 2);
+      if (side === 'none') continue;
+      const half = tail + grow;
+      const base = grow || -1;
+      ctx.beginPath();
+      if (side === 'bottom' || side === 'top') {
+        const out = side === 'bottom' ? 1 : -1;
+        const y = side === 'bottom' ? top + height : top;
+        ctx.moveTo(tipX - half, y + out * base);
+        ctx.lineTo(tipX + half, y + out * base);
+        ctx.lineTo(tipX, y + out * half);
+      } else {
+        const out = side === 'right' ? 1 : -1;
+        const x = side === 'right' ? left + width : left;
+        ctx.moveTo(x + out * base, tipY - half);
+        ctx.lineTo(x + out * base, tipY + half);
+        ctx.lineTo(x + out * half, tipY);
+      }
+      ctx.fill();
+    }
+    ctx.fillStyle = '#3a2418';
+    lines.forEach((line, i) => ctx.fillText(line, left + width / 2, top + margin / 2 + lineHeight * (i + 0.5)));
+    ctx.globalAlpha = 1;
+    return { left, top, width, height };
+  }
+
+  private drawTag(text: string, centerX: number, centerY: number, alpha: number): void {
+    const { ctx, dpr, view } = this;
+    const size = Math.round(14 * dpr);
+    ctx.font = `700 ${size}px ${UI_FONT}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const width = Math.ceil(ctx.measureText(text).width) + Math.round(16 * dpr);
+    const height = size + Math.round(10 * dpr);
+    const margin = Math.round(6 * dpr);
+    const left = Math.round(Math.min(Math.max(centerX - width / 2, margin), view.width - width - margin));
+    const top = Math.round(Math.min(Math.max(centerY - height / 2, margin), view.height - height - margin));
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = '#3a2418';
+    ctx.fillRect(left - 2 * dpr, top - 2 * dpr, width + 4 * dpr, height + 4 * dpr);
+    ctx.fillStyle = '#fbeccb';
+    ctx.fillRect(left, top, width, height);
+    ctx.fillStyle = '#3a2418';
+    ctx.fillText(text, left + width / 2, top + height / 2 + dpr * 0.5);
+    ctx.globalAlpha = 1;
+  }
+
+  private drawDoorLabel(door: DoorDef, player: Vec2): void {
+    const dx = Math.max(door.x - player.x, 0, player.x - (door.x + door.w));
+    const dy = Math.max(door.y - player.y, 0, player.y - (door.y + door.h));
+    const alpha = Math.min((DOOR_LABEL_RANGE - Math.hypot(dx, dy)) / 0.8, 1);
+    if (alpha <= 0 || !door.label) return;
+    // Exits at the bottom get their sign below, otherwise it would cover the player.
+    const below = door.facing === 'down';
+    const at = this.toScreen(door.x + door.w / 2, below ? door.y + door.h + 0.3 : door.y - 0.3);
+    this.drawTag(door.label, at.x, at.y, alpha);
+  }
+
+  private drawMarker(marker: Marker, time: number): void {
+    const { ctx } = this;
+    const { scale } = this.view;
+    const at = this.toScreen(marker.x, marker.y);
+    if (marker.symbol === 'none') {
+      this.drawTag(marker.label, at.x, at.y - (marker.lift - HEAD_GAP + OVERLAY_ROOM + 6) * scale, 1);
+      return;
+    }
+    const bob = Math.round(Math.sin(time * 5) * 1.5 * scale);
+    const box = (x: number, y: number, w: number, h: number, color: string): void => {
+      ctx.fillStyle = color;
+      ctx.fillRect(at.x + x * scale, at.y + (y - marker.lift) * scale + bob, w * scale, h * scale);
+    };
+    box(-9, -14, 18, 12, '#3a2418');
+    box(-8, -15, 16, 14, '#3a2418');
+    box(-8, -13, 16, 10, '#fff7e2');
+    box(-7, -14, 14, 12, '#fff7e2');
+    box(-2, -1, 4, 2, '#3a2418');
+    box(-1, -2, 2, 2, '#fff7e2');
+    if (marker.symbol === 'new') {
+      box(-1, -12, 2, 5, '#d9542b');
+      box(-1, -5, 2, 2, '#d9542b');
+    } else if (marker.symbol === 'talk') {
+      for (const x of [-5, -1, 3]) box(x, -9, 2, 2, '#3a2418');
+    } else if (marker.symbol === 'laptop') {
+      box(-5, -12, 10, 6, '#3a2418');
+      box(-4, -11, 8, 4, '#38bdf8');
+      box(-6, -5, 12, 2, '#3a2418');
+    } else {
+      box(-4, -12, 6, 1, '#3a2418');
+      box(-4, -7, 6, 1, '#3a2418');
+      box(-5, -11, 1, 4, '#3a2418');
+      box(2, -11, 1, 4, '#3a2418');
+      box(3, -6, 1, 1, '#3a2418');
+      box(4, -5, 1, 1, '#3a2418');
+    }
+    this.drawTag(marker.label, at.x, at.y - (marker.lift + 22) * scale, 1);
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "officeName": "Bot Office",
+  "owner": { "name": "Owner", "sprite": "owner" },
+  "github": { "owner": "", "defaultRepos": [] },
+  "coworkers": [
+    {
+      "id": "ada",
+      "name": "Ada",
+      "role": "Lead engineer",
+      "bio": "Plans sprints, reviews pull requests, and keeps builds green.",
+      "sprite": "worker-01",
+      "zone": "boss",
+      "repos": [],
+      "aliases": ["ada"]
+    },
+    {
+      "id": "byte",
+      "name": "Byte",
+      "role": "Software developer",
+      "bio": "Turns tickets into small, tidy changes and writes the tests too.",
+      "sprite": "worker-02",
+      "zone": "dev",
+      "repos": [],
+      "aliases": ["byte"]
+    },
+    {
+      "id": "nova",
+      "name": "Nova",
+      "role": "Software developer",
+      "bio": "Chases down odd bugs and leaves clear notes for the next person.",
+      "sprite": "worker-03",
+      "zone": "dev",
+      "repos": [],
+      "aliases": ["nova"]
+    },
+    {
+      "id": "chip",
+      "name": "Chip",
+      "role": "Game builder",
+      "bio": "Prototypes playful ideas and tunes them until they feel right.",
+      "sprite": "worker-04",
+      "zone": "gamelab",
+      "repos": [],
+      "aliases": ["chip"]
+    },
+    {
+      "id": "pixel",
+      "name": "Pixel",
+      "role": "Media producer",
+      "bio": "Makes images, clips and copy that look like someone cared.",
+      "sprite": "worker-05",
+      "zone": "media",
+      "repos": [],
+      "aliases": ["pixel"]
+    },
+    {
+      "id": "sage",
+      "name": "Sage",
+      "role": "Systems keeper",
+      "bio": "Watches servers, backups and access so everyone else can focus.",
+      "sprite": "worker-06",
+      "zone": "server",
+      "repos": [],
+      "aliases": ["sage"]
+    }
+  ]
+}
