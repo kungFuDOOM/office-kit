@@ -28,7 +28,7 @@
       "name": "Nova",
       "role": "Software developer",
       "bio": "Chases down odd bugs and leaves clear notes for the next person.",
-      "sprite": "worker-03",
+      "sprite": "botanist",
       "zone": "dev",
       "repos": [],
       "aliases": ["nova"]
