@@ -192,9 +192,12 @@ export class LinksView {
     const here = this.handlers.current();
     const floor = (title: string, note: string, ref: FloorRef | null, number: number | null, label?: string): HTMLElement => {
       const current = ref ? here?.kind === ref.kind && here.id === ref.id : here === null;
-      const go = button('btn btn-small', current ? 'You are here' : 'Go', () => void this.handlers.go(ref, number, label));
+      const go = button('btn btn-small', current ? 'Here' : 'Go', () => void this.handlers.go(ref, number, label));
       go.disabled = current;
-      return this.row(title, note, go);
+      if (current) go.setAttribute('aria-label', 'You are here');
+      const row = this.row(title, note, go);
+      row.classList.add('links-floor');
+      return row;
     };
     this.floors.replaceChildren(
       floor('Floor 1: Your Office', 'Where your own team works.', null, null),

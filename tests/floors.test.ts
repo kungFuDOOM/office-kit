@@ -65,12 +65,12 @@ describe('the elevator', () => {
 
 describe('another office as a floor', () => {
   it('seats every team size at desks of one room, all in reach on foot', () => {
-    for (const narrow of [false, true]) {
+    for (const [narrow, squat] of [[false, false], [true, false], [true, true]]) {
       for (const kind of ['guest', 'visit'] as const) {
         for (let size = 0; size <= 30; size++) {
           const team = Array.from({ length: size }, (_, i) => bot(i));
-          const floor = floorWorld(emptyWorld, team, layout({ narrow, kind }));
-          const where = `${kind} ${size} ${narrow ? 'narrow' : 'wide'}`;
+          const floor = floorWorld(emptyWorld, team, layout({ narrow, squat, kind }));
+          const where = `${kind} ${size} ${narrow ? (squat ? 'squat' : 'narrow') : 'wide'}`;
           expect(Object.keys(floor.maps), where).toEqual([FLOOR_MAP]);
           const map = floor.maps[FLOOR_MAP]!;
           expect(map.npcs, where).toHaveLength(size);
@@ -83,6 +83,33 @@ describe('another office as a floor', () => {
         }
       }
     }
+  });
+
+  it('puts six bots in full rows that sit in the middle', () => {
+    for (const [narrow, perRow] of [[false, 3], [true, 2]] as const) {
+      const map = floorWorld(emptyWorld, Array.from({ length: 6 }, (_, i) => bot(i)), layout({ narrow })).maps[FLOOR_MAP]!;
+      const rows = [...new Set(map.npcs.map((npc) => npc.y))].map((y) => map.npcs.filter((npc) => npc.y === y));
+      expect(rows.map((row) => row.length)).toEqual(Array.from({ length: 6 / perRow }, () => perRow));
+      for (const row of rows) expect((row[0]!.x + row.at(-1)!.x + 1) / 2).toBe(map.width / 2);
+    }
+  });
+
+  it('seats six in two rows of three where a tall screen is short', () => {
+    const team = Array.from({ length: 6 }, (_, i) => bot(i));
+    const map = floorWorld(emptyWorld, team, layout({ narrow: true, squat: true })).maps[FLOOR_MAP]!;
+    expect(new Set(map.npcs.map((npc) => npc.x)).size).toBe(3);
+    expect(new Set(map.npcs.map((npc) => npc.y)).size).toBe(2);
+    expect((map.npcs[0]!.x + map.npcs[2]!.x + 1) / 2).toBe(map.width / 2);
+    // A wide screen is laid out the same whatever its height.
+    expect(floorWorld(emptyWorld, team, layout({ squat: true })).maps[FLOOR_MAP]!.width).toBe(
+      floorWorld(emptyWorld, team, layout()).maps[FLOOR_MAP]!.width,
+    );
+  });
+
+  it('centers a last row that is not full', () => {
+    const map = floorWorld(emptyWorld, Array.from({ length: 5 }, (_, i) => bot(i)), layout()).maps[FLOOR_MAP]!;
+    const last = map.npcs.slice(3);
+    expect((last[0]!.x + last[1]!.x + 1) / 2).toBe(map.width / 2);
   });
 
   it('keeps the desks close together, three side by side on a tall screen', () => {
@@ -124,11 +151,11 @@ describe('another office as a floor', () => {
     t.go(FLOOR_MAP, first!.x, first!.y + 2);
     t.run(20);
     expect(t.scene().actors.map((actor) => actor.plate)).toEqual([
-      { name: 'Remote 0', working: true },
-      { name: 'Remote 1', working: false },
+      { name: 'Remote 0', working: true, swarm: 0 },
+      { name: 'Remote 1', working: false, swarm: 0 },
     ]);
     expect(t.scene().actors[0]!.work).toBeTruthy();
-    expect(t.scene().actors[1]!.mood).toBeTruthy();
+    expect(t.scene().actors[1]!.work).toBeFalsy();
     // Nobody is made up to be slacking.
     expect(t.game.getState().npcs.map((npc) => npc.activity.slack)).toEqual([null, null]);
     expect(t.ui.showBanner).not.toHaveBeenCalled();

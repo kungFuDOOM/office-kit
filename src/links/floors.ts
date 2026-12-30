@@ -19,6 +19,8 @@ export interface FloorsDeps {
   toast: (text: string) => void;
   /** True on a screen taller than wide. */
   narrow?: () => boolean;
+  /** True on a tall screen that has little height to spare. */
+  squat?: () => boolean;
 }
 
 interface Visit {
@@ -31,6 +33,7 @@ interface Visit {
   /** What this office called the invite of a guest floor. */
   label: string;
   narrow: boolean;
+  squat: boolean;
 }
 
 /** The name of a guest floor: the label of its invite, or else who is on it. */
@@ -89,10 +92,11 @@ export class Floors {
     this.game.suspend();
     const view = result.value;
     const narrow = this.deps.narrow?.() ?? false;
+    const squat = this.deps.squat?.() ?? false;
     // The bar comes first, so the screen already has its final size when the floor shows up.
     this.deps.bar(floorTitle(view, ref, number, label));
-    const { game, arrival } = this.build(ref, view, number, label, narrow);
-    this.visit = { ref, game, view, roster: rosterKey(view.bots), number, label, narrow };
+    const { game, arrival } = this.build(ref, view, number, label, narrow, squat);
+    this.visit = { ref, game, view, roster: rosterKey(view.bots), number, label, narrow, squat };
     game.start();
     game.teleport(FLOOR_MAP, arrival.x, arrival.y);
     this.schedule();
@@ -117,10 +121,12 @@ export class Floors {
     const view = result.value;
     const roster = rosterKey(view.bots);
     const narrow = this.deps.narrow?.() ?? false;
+    const squat = this.deps.squat?.() ?? false;
+    const turned = narrow !== visit.narrow || squat !== visit.squat;
     const { view: old } = visit;
     const same =
       roster === visit.roster &&
-      narrow === visit.narrow &&
+      !turned &&
       view.shareLevel === old.shareLevel &&
       view.accessLevel === old.accessLevel &&
       view.officeName === old.officeName;
@@ -130,20 +136,20 @@ export class Floors {
     } else {
       const { player } = visit.game.getState();
       visit.game.suspend();
-      const { game, arrival } = this.build(visit.ref, view, visit.number, visit.label, narrow);
+      const { game, arrival } = this.build(visit.ref, view, visit.number, visit.label, narrow, squat);
       visit.game = game;
       visit.roster = roster;
-      const moved = narrow !== visit.narrow;
       visit.narrow = narrow;
+      visit.squat = squat;
       game.start();
       // Stays put where that is still possible. After turning the screen the room is another shape.
-      if (moved || !game.teleport(FLOOR_MAP, player.x, player.y)) game.teleport(FLOOR_MAP, arrival.x, arrival.y);
+      if (turned || !game.teleport(FLOOR_MAP, player.x, player.y)) game.teleport(FLOOR_MAP, arrival.x, arrival.y);
     }
     this.deps.bar(floorTitle(view, visit.ref, visit.number, visit.label));
   }
 
-  private build(ref: FloorRef, view: FloorView, number: number | null, label: string, narrow: boolean) {
-    const world = floorWorld(this.deps.empty, view.bots, { kind: ref.kind, narrow, ...floorSign(view, ref, number, label) });
+  private build(ref: FloorRef, view: FloorView, number: number | null, label: string, narrow: boolean, squat: boolean) {
+    const world = floorWorld(this.deps.empty, view.bots, { kind: ref.kind, narrow, squat, ...floorSign(view, ref, number, label) });
     const botAt = (id: string) => view.bots.findIndex((_, i) => floorId(i) === id);
     this.deps.show(world);
     const game = this.deps.makeGame(world, {

@@ -2304,28 +2304,82 @@ button.history-open:focus-visible,
   top: 12px;
 }
 
-/* Narrow screens have two rows: the buttons, then the floor. */
+/* Narrow screens have the three buttons in one row and the floor on one line below. */
 @media (max-width: 700px) {
+  #app:has(#ui.is-visiting) {
+    --floor-head: calc(92px + env(safe-area-inset-top, 0px));
+  }
+
+  .floor-bar {
+    align-items: flex-end;
+    padding: 0 calc(var(--safe-right) + 12px) 8px calc(var(--safe-left) + 12px);
+    font-size: 13px;
+  }
+
+  /* Between the two buttons of the top corners. */
+  .floor-bar .btn {
+    position: absolute;
+    top: calc(env(safe-area-inset-top, 0px) + 10px);
+    left: calc(var(--safe-left) + 108px);
+  }
+
+  .floor-name {
+    -webkit-line-clamp: 1;
+  }
+}
+
+/* The smallest screens have no room between the corners. */
+@media (max-width: 359px) {
   #app:has(#ui.is-visiting) {
     --floor-head: calc(120px + env(safe-area-inset-top, 0px));
   }
 
   .floor-bar {
-    align-items: flex-end;
     justify-content: space-between;
-    padding: 0 calc(var(--safe-right) + 12px) 12px calc(var(--safe-left) + 12px);
-    font-size: 14px;
+    font-size: 12px;
   }
 
-  /* In the middle of the height of the button beside it. */
+  .floor-bar .btn {
+    position: static;
+  }
+
   .floor-name {
-    margin-bottom: 4px;
+    -webkit-line-clamp: 2;
   }
 }
 
-@media (max-width: 359px) {
-  .floor-bar {
-    font-size: 12px;
+/*
+ * An upright touch screen keeps a strip below another floor for the joystick and the buttons, so that they are not
+ * over anybody on arrival. It does not follow the controls themselves, which hide during a conversation.
+ */
+@media (pointer: coarse) and (orientation: portrait) and (max-width: 700px) {
+  #app:has(#ui.is-visiting) {
+    --touch-deck: calc(120px + env(safe-area-inset-bottom, 0px));
+  }
+
+  #app:has(#ui.is-visiting) #game {
+    height: calc(100% - var(--floor-head) - var(--touch-deck));
+  }
+
+  #app:has(#ui.is-visiting)::before {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: var(--touch-deck);
+    border-top: 4px solid var(--wood-dark);
+    background: var(--paper);
+  }
+
+  #app:has(#ui.is-visiting) .stick {
+    bottom: calc(var(--safe-bottom) + 8px);
+    width: 104px;
+    height: 104px;
+  }
+
+  #app:has(#ui.is-visiting) .talk {
+    bottom: calc(var(--safe-bottom) + 12px);
   }
 }
 
@@ -2396,6 +2450,7 @@ button.history-open:focus-visible,
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 10px;
   padding: 8px 10px;
   border: 3px solid var(--paper-shade);
@@ -2406,7 +2461,22 @@ button.history-open:focus-visible,
   white-space: nowrap;
 }
 
+/* A floor and its button always sit side by side. */
+.links-floor {
+  flex-wrap: nowrap;
+}
+
+.links-floor .links-words {
+  flex-basis: 0;
+}
+
+.links-floor .btn {
+  min-width: 72px;
+}
+
+/* Gets a line of its own, above the button, rather than being squeezed by a wide one. */
 .links-words {
+  flex: 1 1 190px;
   display: grid;
   gap: 2px;
   min-width: 0;

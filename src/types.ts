@@ -119,7 +119,10 @@ export interface HangoutDef {
 /** What the one room of a linked floor has on top of an ordinary map. Never comes from world.json. */
 export interface LinkedRoom {
   /** The plaque on the back wall. */
-  sign: { title: string; subtitle: string };
+  sign: { title: string; subtitle: string; x: number; width: number };
+  /** Tall screens zoom so that this many tiles fit across, and at least this many from top to bottom,
+   *  below the `top` tiles that are left out on arrival. */
+  fit?: { across: number; high: number; top: number };
   /** Left edge and foot of the elevator doors, in tiles. */
   elevator: { x: number; foot: number };
   /** Where the player steps in, next to the desks. */

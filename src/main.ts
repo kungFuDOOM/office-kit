@@ -130,6 +130,8 @@ async function boot(): Promise<void> {
       bar: (text) => ui.setFloor(text),
       toast: (text) => ui.toast(text),
       narrow: () => window.innerWidth < window.innerHeight,
+      // Too little height for three rows of desks at a readable zoom, under the header and over the controls.
+      squat: () => window.innerHeight < 786,
     });
     floors = building;
     ui.setupLinks({

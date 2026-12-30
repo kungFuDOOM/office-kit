@@ -1230,8 +1230,8 @@ export class Game {
     }
     if (this.deps.remote) {
       const working = bot.live?.status === 'working';
-      actor.plate = { name: staffInfo(npc.id, npc.def).name, working };
-      if (!working && !actor.mood) actor.mood = { picture: 'coffee', phase: (bot.home.def.x % 7) / 7 };
+      // Only the status and the number of helpers, never the task.
+      actor.plate = { name: staffInfo(npc.id, npc.def).name, working, swarm: working ? (bot.live?.swarm ?? 0) : 0 };
     }
     if (paused) return actor;
     if (errand?.phase === 'pop') actor.lift = hop(POP_TIME - errand.left);

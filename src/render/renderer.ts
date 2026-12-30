@@ -1,4 +1,4 @@
-import type { CharacterDef, DoorDef, Facing, MapDef, PropPlacement, Vec2, WorldData } from '../types';
+import type { CharacterDef, DoorDef, Facing, LinkedRoom, MapDef, PropPlacement, Vec2, WorldData } from '../types';
 import { CRACK_AT, SWING_TIME } from '../sim/whip';
 import { ELEVATOR } from '../world/elevator';
 import type { ImageMap } from './assets';
@@ -60,8 +60,8 @@ export interface Actor {
   work?: { swarm: number; busy: boolean } | null;
   /** Set for someone on a break, with a number from 0 to 1 that keeps the pictures of a crowd out of step. */
   mood?: { picture: MoodPicture; phase: number } | null;
-  /** The name plate on the desk, with whether they are at work. Only on linked floors. */
-  plate?: { name: string; working: boolean } | null;
+  /** The name plate on the desk and the status above the head. Only on linked floors. */
+  plate?: { name: string; working: boolean; swarm: number } | null;
 }
 
 /** A short effect around somebody's feet. */
@@ -128,12 +128,18 @@ export interface Scene {
   time: number;
 }
 
+type StatusBox = Rect & { text: string; working: boolean };
+
 type Drawable = { y: number; order: number; prop?: PropPlacement; laptop?: DeskLaptop; actor?: Actor; plate?: Actor };
 
 export class Renderer {
   private readonly ctx: CanvasRenderingContext2D;
   private view: View = { width: 1, height: 1, scale: 1 };
   private dpr = 1;
+  /** The zoom of the home office. A linked floor may pick another. */
+  private homeScale = 1;
+  /** The size of names and statuses on a linked floor, 1 being full. */
+  private labels = 1;
   private readonly floors = new WeakMap<MapDef, HTMLCanvasElement>();
   private whipArt: WhipArt | null = null;
   private reducedMotion = false;
@@ -160,7 +166,8 @@ export class Renderer {
       this.canvas.height = height;
     }
     const small = Math.min(cssW, cssH) < 500;
-    this.view = { width, height, scale: pickScale(width, height, this.world.tileSize, small) };
+    this.homeScale = pickScale(width, height, this.world.tileSize, small);
+    this.view = { width, height, scale: this.homeScale };
   }
 
   /** Swaps the people for those of another floor. The rooms themselves stay the same. */
@@ -195,9 +202,18 @@ export class Renderer {
   }
 
   draw(scene: Scene): void {
-    const { ctx, view } = this;
+    const { ctx } = this;
     const { map, player } = scene;
+    const fit = map.linked?.fit;
+    const size = this.world.tileSize;
+    const scale = fit
+      ? Math.max(1, Math.min(Math.floor(this.view.width / (size * fit.across)), Math.floor(this.view.height / (size * fit.high))))
+      : this.homeScale;
+    this.view = { ...this.view, scale };
+    const { view } = this;
     const unit = this.world.tileSize * view.scale;
+    // Names and statuses shrink a little on a small zoom, or one row of desks would run into the next.
+    this.labels = fit ? Math.min(Math.max(unit / (48 * this.dpr), 0.75), 1) : 1;
 
     this.camX = cameraAxis(Math.round(player.x * unit), view.width, map.width * unit);
     this.camY = cameraAxis(Math.round(player.y * unit), view.height, map.height * unit);
@@ -207,7 +223,8 @@ export class Renderer {
       if (spare < 0 && -spare <= 2 * unit) this.camX = -Math.ceil(spare / 2);
       // The player walks low on the screen, which keeps the sign and the first desks in view for as long as possible.
       const lowest = Math.max(map.height * unit - view.height, 0);
-      if (lowest > 0) this.camY = Math.min(Math.max(Math.round(player.y * unit - view.height * 0.65), 0), lowest);
+      const highest = Math.min((map.linked.fit?.top ?? 0) * unit, lowest);
+      if (lowest > 0) this.camY = Math.min(Math.max(Math.round(player.y * unit - view.height * 0.65), highest), lowest);
     }
     const low = Math.round(player.y * unit - view.height * 0.46);
     if (low > this.camY) this.camY += Math.round((low - this.camY) * scene.dialogue);
@@ -222,7 +239,8 @@ export class Renderer {
     ctx.drawImage(floor, -this.camX, -this.camY, floor.width * view.scale, floor.height * view.scale);
 
     if (scene.elevator) this.drawElevator(scene.elevator);
-    if (map.linked) this.drawSign(map.linked.sign, map.width);
+    const statuses = scene.actors.flatMap((actor) => (actor.plate ? [this.statusBox(actor, actor.plate)] : []));
+    const sign = map.linked ? this.drawSign(map.linked.sign, statuses, map.linked.fit?.top ?? 0) : null;
 
     const drawables: Drawable[] = [];
     for (const prop of map.props) if (prop.layer === 'sorted') drawables.push({ y: prop.y, order: 0, prop });
@@ -256,6 +274,7 @@ export class Renderer {
     }
 
     for (const actor of scene.actors) this.drawLive(actor, scene.time);
+    for (const status of statuses) this.drawStatus(status);
     for (const effect of scene.effects ?? []) {
       const pen = this.penAt(effect, scene.time);
       if (effect.kind === 'burst') drawBurst(pen, effect.age, effect.swarm);
@@ -267,7 +286,8 @@ export class Renderer {
     for (const actor of scene.actors) if (actor.overlay) this.drawOverlay(actor, actor.overlay, scene.time);
     for (const spark of scene.sparks) this.drawSpark(spark);
     if (scene.marker) this.drawMarker(scene.marker, scene.time);
-    this.drawBubbles(scene.bubbles);
+    // What somebody says goes around the sign and everybody's status.
+    this.drawBubbles(scene.bubbles, sign ? [sign, ...statuses] : []);
   }
 
   /** Ground, overlay and still floor props never change, so each room is flattened once. */
@@ -354,17 +374,21 @@ export class Renderer {
     box(36, -24, 2, 2, lit ? '#7cf29a' : '#f2cf7a');
   }
 
-  /** The plaque of a linked floor, in the middle of its back wall and clear of the elevator. */
-  private drawSign({ title, subtitle }: { title: string; subtitle: string }, mapWidth: number): void {
+  /** The plaque of a linked floor, on its back wall beside the elevator. Never over anybody's status. */
+  private drawSign(
+    { title, subtitle, x, width: tiles }: LinkedRoom['sign'],
+    statuses: readonly Rect[],
+    cut: number,
+  ): Rect {
     const { ctx, view, dpr } = this;
     const unit = this.world.tileSize * view.scale;
-    const center = this.toScreen(mapWidth / 2, 1.5);
-    const widest = Math.min(8, mapWidth - 5.4) * unit;
+    const center = this.toScreen(x, 1.5);
+    const widest = tiles * unit;
     const pad = Math.round(10 * dpr);
     const room = widest - pad * 2;
     /** One line if a slightly smaller size does it, else at most two, and shortened only when even that is too long. */
     const fit = (text: string, from: number, to: number): { lines: string[]; font: string; size: number } => {
-      for (let size = from; size >= from - 5 && size >= to; size--) {
+      for (let size = from; size >= to; size--) {
         const font = `700 ${Math.round(size * dpr)}px ${SIGN_FONT}`;
         ctx.font = font;
         if (ctx.measureText(text).width <= room) return { lines: [text], font, size };
@@ -385,13 +409,28 @@ export class Renderer {
         return { lines: shown, font, size };
       }
     };
-    const parts = [
-      { ...fit(title, 20, 13), color: '#fff6e0' },
-      { ...fit(subtitle, 13, 11), color: '#ecd6a4' },
-    ];
-    const rows = parts.flatMap(({ lines, font, size, color }) =>
-      lines.map((line) => ({ line, font, color, height: Math.round(size * 1.25 * dpr) })),
-    );
+    const edge = Math.round(3 * dpr);
+    const lowest = Math.min(...statuses.map((status) => status.top)) - edge * 4;
+    // Nor into the part of the wall that a tall screen leaves out.
+    const highest = cut * unit - this.camY + edge * 3;
+    const layOut = (compact: boolean) => {
+      const parts = [
+        { ...fit(title, compact ? 13 : 20, compact ? 11 : 13), color: '#fff6e0' },
+        { ...fit(subtitle, compact ? 11 : 13, 11), color: '#ecd6a4' },
+      ];
+      return parts.flatMap(({ lines, font, size, color }) =>
+        (compact && lines.length > 1 ? [this.shortenIn(font, lines.join(' '), room)] : lines).map((line) => ({
+          line,
+          font,
+          color,
+          height: Math.round(size * 1.25 * dpr),
+        })),
+      );
+    };
+    const tall = (laid: readonly { height: number }[]) => laid.reduce((sum, row) => sum + row.height, 0) + pad;
+    // One line each, and smaller, where the whole plaque would not fit above the statuses.
+    let rows = layOut(false);
+    if (tall(rows) > lowest - highest) rows = layOut(true);
     const width =
       Math.ceil(
         Math.max(
@@ -402,10 +441,9 @@ export class Renderer {
         ),
       ) +
       pad * 2;
-    const height = rows.reduce((sum, row) => sum + row.height, 0) + pad;
+    const height = tall(rows);
     const left = Math.round(center.x - width / 2);
-    const top = Math.round(center.y - height / 2);
-    const edge = Math.round(3 * dpr);
+    const top = Math.round(Math.max(Math.min(center.y - height / 2, lowest - height), highest));
     ctx.fillStyle = '#2b1a14';
     ctx.fillRect(left - edge * 2, top - edge * 2, width + edge * 4, height + edge * 4);
     ctx.fillStyle = '#c99a3f';
@@ -421,6 +459,12 @@ export class Renderer {
       ctx.fillText(row.line, center.x, y + row.height / 2);
       y += row.height;
     }
+    return { left: left - edge * 2, top: top - edge * 2, width: width + edge * 4, height: height + edge * 4 };
+  }
+
+  private shortenIn(font: string, text: string, widest: number): string {
+    this.ctx.font = font;
+    return this.shorten(text, widest);
   }
 
   /** The text with dots at the end when it is wider than that, in the current font. */
@@ -434,47 +478,26 @@ export class Renderer {
     return shown;
   }
 
-  /** Name and status on the front of the desk. */
-  private drawPlate(actor: Actor, { name, working }: NonNullable<Actor['plate']>): void {
-    const { ctx, dpr, view } = this;
+  /** The name on the front of the desk. */
+  private drawPlate(actor: Actor, { name }: NonNullable<Actor['plate']>): void {
+    const { ctx, view } = this;
+    const dpr = this.dpr * this.labels;
     const at = this.toScreen(actor.x, actor.y + 0.95);
     const unit = this.world.tileSize * view.scale;
-    // Small tiles only have room for the name. The dot and the picture overhead still tell the status.
-    const small = unit / dpr < 40;
-    const nameFont = `700 ${Math.round((small ? 11 : 12) * dpr)}px ${UI_FONT}`;
-    const statusFont = `700 ${Math.round(10 * dpr)}px ${UI_FONT}`;
-    const dot = Math.round(6 * dpr);
-    const gap = Math.round(4 * dpr);
-    ctx.font = nameFont;
-    const shown = this.shorten(name, 2.6 * unit - 12 * dpr - (small ? dot + gap : 0));
-    const nameWidth = ctx.measureText(shown).width + (small ? dot + gap : 0);
-    const status = working ? 'Working' : 'On a break';
-    ctx.font = statusFont;
-    const statusWidth = small ? 0 : ctx.measureText(status).width + dot + gap;
-    const width = Math.ceil(Math.max(nameWidth, statusWidth) + 12 * dpr);
-    const height = Math.round((small ? 18 : 30) * dpr);
+    ctx.font = `700 ${Math.round(14 * dpr)}px ${UI_FONT}`;
+    const shown = this.shorten(name, 2.6 * unit - 16 * dpr);
+    const width = Math.ceil(ctx.measureText(shown).width + 16 * dpr);
+    const height = Math.round(22 * dpr);
     const left = Math.round(at.x - width / 2);
     const top = Math.round(at.y - height / 2);
     ctx.fillStyle = '#3a2418';
     ctx.fillRect(left - 2 * dpr, top - 2 * dpr, width + 4 * dpr, height + 4 * dpr);
     ctx.fillStyle = '#fbeccb';
     ctx.fillRect(left, top, width, height);
-    ctx.textAlign = 'left';
+    ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    /** A line in the middle of the plate, with the status dot in front where asked. */
-    const line = (text: string, font: string, color: string, y: number, total: number, marked: boolean): void => {
-      let x = Math.round(at.x - total / 2);
-      if (marked) {
-        ctx.fillStyle = working ? '#4d9a4a' : '#b98d5f';
-        ctx.fillRect(x, Math.round(y - dot / 2), dot, dot);
-        x += dot + gap;
-      }
-      ctx.font = font;
-      ctx.fillStyle = color;
-      ctx.fillText(text, x, y);
-    };
-    line(shown, nameFont, '#3a2418', top + height * (small ? 0.53 : 0.31), nameWidth, small);
-    if (!small) line(status, statusFont, working ? '#2f4e25' : '#6b4a2e', top + height * 0.72, statusWidth, true);
+    ctx.fillStyle = '#3a2418';
+    ctx.fillText(shown, left + width / 2, top + height / 2 + dpr * 0.5);
   }
 
   /** The sign hangs below the doors, so it covers neither the light nor the team signs beside it. */
@@ -612,11 +635,52 @@ export class Renderer {
     if (!work && !mood) return;
     const pen = this.penAt(actor, time);
     const height = this.characterHeight(actor.id) - HEAD_GAP + 2;
+    // On a linked floor the status in words takes the place of the pictures above the head.
+    const free = !actor.overlay && !actor.plate;
     if (work) {
       if (work.swarm > 0 || work.busy) drawTyping(pen, work.swarm, work.busy);
       drawSwarm(pen, work.swarm, work.busy, true);
-      if (!actor.overlay) drawWorkBadge(pen, height, work.swarm, work.busy);
-    } else if (mood && !actor.overlay) drawMood(pen, height, mood.picture, mood.phase);
+      if (free) drawWorkBadge(pen, height, work.swarm, work.busy);
+    } else if (mood && free) drawMood(pen, height, mood.picture, mood.phase);
+  }
+
+  private statusFont(): string {
+    return `700 ${Math.round(13 * this.dpr * this.labels)}px ${UI_FONT}`;
+  }
+
+  /** Where the status of somebody on a linked floor goes, just above the head, and what it says. */
+  private statusBox(actor: Actor, { working, swarm }: NonNullable<Actor['plate']>): StatusBox {
+    const { ctx, view } = this;
+    const dpr = this.dpr * this.labels;
+    const at = this.toScreen(actor.x, actor.y);
+    const text = working ? (swarm > 0 ? `Working x${swarm}` : 'Working') : 'On a break';
+    ctx.font = this.statusFont();
+    const width = Math.ceil(ctx.measureText(text).width + 27 * dpr);
+    const height = Math.round(22 * dpr);
+    const head = at.y - (this.characterHeight(actor.id) - HEAD_GAP) * view.scale;
+    // Kept whole where the desk under it is at the very edge of the screen.
+    const inside = Math.min(Math.max(at.x - width / 2, 2 * dpr), view.width - width - 2 * dpr);
+    const left = at.x >= 0 && at.x <= view.width ? inside : at.x - width / 2;
+    return { left: Math.round(left), top: Math.round(head - height - 4 * dpr), width, height, text, working };
+  }
+
+  private drawStatus({ left, top, width, height, text, working }: StatusBox): void {
+    const { ctx } = this;
+    const dpr = this.dpr * this.labels;
+    const edge = Math.round(2 * dpr);
+    ctx.fillStyle = working ? '#2f4e25' : '#6b4a2e';
+    ctx.fillRect(left - edge, top, width + edge * 2, height);
+    ctx.fillRect(left, top - edge, width, height + edge * 2);
+    ctx.fillStyle = working ? '#e3f4d3' : '#fbeccb';
+    ctx.fillRect(left, top, width, height);
+    const dot = Math.round(7 * dpr);
+    ctx.fillStyle = working ? '#3f8f3c' : '#b98d5f';
+    ctx.fillRect(left + Math.round(8 * dpr), top + Math.round((height - dot) / 2), dot, dot);
+    ctx.font = this.statusFont();
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = working ? '#23401b' : '#5a3b22';
+    ctx.fillText(text, left + Math.round(20 * dpr), top + height / 2 + dpr * 0.5);
   }
 
   private drawOverlay(actor: Actor, name: OverlayName, time: number): void {
@@ -655,7 +719,7 @@ export class Renderer {
     ctx.globalAlpha = 1;
   }
 
-  private drawBubbles(bubbles: readonly Bubble[]): void {
+  private drawBubbles(bubbles: readonly Bubble[], taken: readonly Rect[]): void {
     if (bubbles.length === 0) return;
     const { dpr } = this;
     const hud = this.hud().map(({ left, top, width, height }) => ({
@@ -664,7 +728,7 @@ export class Renderer {
       width: width * dpr,
       height: height * dpr,
     }));
-    const placed: Rect[] = [];
+    const placed: Rect[] = [...taken];
     for (const bubble of bubbles) placed.push(this.drawBubble(bubble, hud, placed));
   }
 
