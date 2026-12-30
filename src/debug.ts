@@ -16,12 +16,12 @@ declare global {
   }
 }
 
-/** Small hook for automated checks. State is a fresh copy, so callers cannot change the game with it. */
-export function installDebug(game: Game): void {
+/** Small hook for automated checks, on the floor in view. State is a fresh copy, so callers cannot change the game with it. */
+export function installDebug(game: () => Game): void {
   window.officeGame = Object.freeze({
-    getState: () => game.getState(),
-    teleport: (map: string, x: number, y: number) => game.teleport(map, x, y),
-    slack: (id: string, kind?: SlackKind) => game.slack(id, kind),
-    task: (name: string) => game.previewTask(name),
+    getState: () => game().getState(),
+    teleport: (map: string, x: number, y: number) => game().teleport(map, x, y),
+    slack: (id: string, kind?: SlackKind) => game().slack(id, kind),
+    task: (name: string) => game().previewTask(name),
   });
 }

@@ -5,6 +5,8 @@ import { installDebug } from './debug';
 import { Game } from './game';
 import { Input } from './input/input';
 import { TouchControls } from './input/touch';
+import { LinksClient } from './links/client';
+import { Floors } from './links/floors';
 import { createHistoryLoader } from './laptop/history';
 import { createActivityLoader } from './laptop/load';
 import { checkAccess, LiveClient, unlock } from './live/client';
@@ -32,14 +34,19 @@ async function boot(): Promise<void> {
   const query = new URLSearchParams(window.location.search);
   const statusMode = parseStatusMode(query.get('statusMode'));
   let game: Game | null = null;
+  let floors: Floors | null = null;
+  /** The floor on screen, which is what every button acts on. */
+  const active = (): Game | null => floors?.game ?? game;
   document.title = CONFIG.officeName;
   const ui = new GameUI(root, {
     onPlay: () => game?.start(),
-    onDialogueAdvance: () => game?.advanceDialogue(),
-    onToggleDirectory: () => game?.toggleDirectory(),
-    onCloseDirectory: () => game?.closeDirectory(),
-    onResetProgress: () => game?.resetProgress(),
-    onCloseLaptop: () => game?.closeLaptop(),
+    onDialogueAdvance: () => active()?.advanceDialogue(),
+    onToggleDirectory: () => active()?.toggleDirectory(),
+    onCloseDirectory: () => active()?.closeDirectory(),
+    onResetProgress: () => active()?.resetProgress(),
+    onCloseLaptop: () => active()?.closeLaptop(),
+    onToggleLinks: () => active()?.openLinks(),
+    onHomeFloor: () => floors?.home(),
   }, createActivityLoader(), createHistoryLoader(), { name: CONFIG.officeName, coworkers: CONFIG.coworkers.length });
   ui.setLaptopArt({ frame: assetUrl(LAPTOP_FRAME), base: assetUrl(LAPTOP_BASE), icon: assetUrl(LAPTOP_ICON) });
 
@@ -57,7 +64,8 @@ async function boot(): Promise<void> {
     if (warnings.length > 0) console.warn(`World data warnings:\n${warnings.join('\n')}`);
     ui.applyArt(Object.fromEntries(Object.entries(world.ui).map(([name, path]) => [name, assetUrl(path)])));
     const [images, whipArt] = await Promise.all([
-      loadImages(listAssets(world), (path) => assetUrl(path), (f) => ui.setLoading(f)),
+      // Visitors from other offices may wear any look, so all of them are loaded.
+      loadImages([...new Set([...listAssets(world), ...listAssets(empty)])], (path) => assetUrl(path), (f) => ui.setLoading(f)),
       loadWhipArt(undefined, CONFIG.owner.sprite),
     ]);
 
@@ -92,13 +100,49 @@ async function boot(): Promise<void> {
         void gate.open().then(() => live.start());
       },
     });
+    const onElevator = (): void => ui.openLinks();
     const running = new Game({
       world, renderer, ui, input, touch, progress: new Progress(), sound,
       tasks: new TaskLedger(),
       sendWhip: (botId) => live.whip(botId),
+      onElevator,
     });
     game = running;
-    installDebug(running);
+    const client = new LinksClient();
+    const lit = (on: boolean): void => {
+      running.setElevatorLit(on);
+    };
+    const building = new Floors({
+      home: running,
+      client,
+      empty,
+      makeGame: (floor, remote) => {
+        const made = new Game({ world: floor, renderer, ui, input, touch, progress: new Progress(null), onElevator, remote });
+        made.setElevatorLit(true);
+        return made;
+      },
+      show: (floor) => {
+        renderer.setWorld(floor ?? world);
+        // No whip and no tally of woken slackers on a visit.
+        touch.setWhipAllowed(floor === null);
+        if (floor) ui.setProductivity(0);
+      },
+      bar: (text) => ui.setFloor(text),
+      toast: (text) => ui.toast(text),
+    });
+    floors = building;
+    ui.setupLinks({
+      client,
+      current: () => building.current,
+      go: async (ref, number) => {
+        building.game.closeLinks();
+        if (ref) await building.go(ref, number);
+        else building.home();
+      },
+      close: () => building.game.closeLinks(),
+      lit,
+    });
+    installDebug(() => building.game);
     running.startIn(query.get('map') ?? '');
     if (statusMode) {
       running.applyStatus('local', demoStatus(statusMode), { showcase: statusMode === 'demo-swarm' });
@@ -114,13 +158,19 @@ async function boot(): Promise<void> {
       window.addEventListener('pageshow', catchUp);
       live.start();
     }
+    // Lights the elevator when there is somewhere to go.
+    if (hasApi) {
+      void client.overview().then((result) => {
+        if (result.ok) lit(result.value.links.length > 0 || result.value.invites.some((invite) => invite.guestFloor));
+      });
+    }
 
     for (const name of query.get('react')?.split(',') ?? []) running.previewTask(name);
 
     let last = performance.now();
     const tick = (now: number): void => {
       // Nobody walks around behind a locked door.
-      if (!gate.isOpen) running.frame((now - last) / 1000);
+      if (!gate.isOpen) building.game.frame((now - last) / 1000);
       last = now;
       requestAnimationFrame(tick);
     };

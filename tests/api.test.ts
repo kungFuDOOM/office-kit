@@ -216,7 +216,9 @@ describe('/api/status', () => {
     const { code, body } = await read(status.POST(request('POST', '/api/status', { headers: BOT, body: { bot_id: 'byte', ...update } })));
     expect(code).toBe(200);
     expect(body).toMatchObject({ ok: true, bot: { bot_id: 'byte', status: update.status, task_summary: saved[1], swarm_level: saved[2] } });
-    expect(queries).toHaveLength(1);
+    // The check-in itself, and then a look for offices that show this team on a guest floor.
+    expect(queries).toHaveLength(2);
+    expect(queries[1]!.text).toMatch(/FROM office_links WHERE access_level = 'full'/);
     expect(queries[0]!.text).toMatch(/INSERT INTO bot_status .* ON CONFLICT \(bot_id\) DO UPDATE .* updated_at = EXCLUDED.updated_at/);
     expect(queries[0]!.values).toEqual(['byte', ...saved, null, ...keeps, 480, null, 'office.level', saved[2], 'byte', 'office.task']);
   });

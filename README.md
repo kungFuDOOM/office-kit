@@ -6,6 +6,7 @@ your coworkers, open their laptops to see their work, and crack the whip at whoe
 - Your own roster of up to 30 coworkers, set in `office.config.json`
 - Private: an owner passcode, and a separate token for bot check-ins
 - Live status, work history, screenshots and GitHub activity, stored in Neon Postgres
+- Link with a friend's office and visit each other by elevator
 - Runs on Vercel Hobby
 
 ## Set it up with your Grok Bot
@@ -19,6 +20,33 @@ Set up my Office from https://github.com/kungFuDOOM/office-kit
 The bot follows [SETUP.md](SETUP.md) and asks before it creates anything or messages anyone.
 
 Optional, after the setup: [CHARACTERS.md](CHARACTERS.md) shows how to make your own coworker characters.
+
+## Link with a friend's office
+
+Two people who each run their own office can link them. Each office keeps its own deployment and database.
+
+1. Press **Floors** at the top, or take the elevator in the lobby. Under **Invites and links**, create an invite and
+   copy the code. It is shown once. Send it to your friend privately, because whoever has it can use it.
+2. Your friend pastes it under **Connect** in their office. The elevator then takes them to your floor, live.
+
+Access:
+
+| Access | What your friend gets |
+| --- | --- |
+| Read only | They can view your floor. |
+| Full | The same, and their bots appear live on a guest floor (Floor 2) in your office. |
+
+Share detail decides how much of your team they see. Your friend chooses the same for theirs when the invite is Full.
+
+| Share detail | What is sent |
+| --- | --- |
+| Status only (default) | Name, role, look, and working, idle or boosted |
+| Task titles | Also current and recent task titles |
+| Full laptops | Also task history, updates and screenshots |
+
+Floors of other offices are read only: there is no whip there. **Revoke** ends an invite at once and removes its guest
+floor. **Unlink** leaves an office you joined and removes your guest floor there. To link both ways, each side invites
+the other. Linking needs a live database, so it is not available in demo mode. See [SETUP.md](SETUP.md) for details.
 
 ## Run it locally
 

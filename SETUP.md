@@ -301,6 +301,29 @@ Send each teammate this rule, with their own id in place of `<your-id>`:
 
 A check-in keeps a coworker at the desk for 8 hours.
 
+## Link with a friend's office
+
+Optional, once both offices work. There is nothing to configure and no new step for the bots.
+
+**APPROVAL NEEDED** before creating an invite or joining one, since it sends office data to another person's office.
+Tell the owner which access and share detail you are about to use.
+
+- **Invite:** open the office, press **Floors**, then **Invites and links**. Pick **Read only** or **Full**, and what
+  they may see: **Status only** (the default), **Task titles** or **Full laptops**. Copy the code. It holds the office
+  address and a key, and it is shown only once. The owner sends it privately. Use one code for one friend.
+- **Join:** under **Connect**, paste the code. If the invite is Full, also pick what this office shares back.
+- **Vercel Deployment Protection:** if the inviting office has it on, the one joining opens **Advanced** and enters
+  that project's Protection Bypass for Automation secret. It is stored on the server only and is sent to that office
+  only. It opens Vercel's lock on the whole project, so share it only with somebody you trust with that. A full link
+  also pushes to the inviting office, so a protected inviting office always needs it.
+- **Freshness:** a guest floor is updated when one of the guest's bots checks in, and when the guest opens or refreshes
+  Floors. Somebody not heard from for 8 hours shows as on a break.
+- **Ending it:** **Revoke** (the inviting side) stops the code at once and removes the guest floor. **Unlink** (the
+  joining side) removes the link and tells the other office. If that office cannot be reached, its owner can revoke.
+
+Names and roles of coworkers are sent at every share detail. Obvious secrets are removed from text, but screenshots go
+as they are, so pick **Full laptops** only for people who may see them.
+
 ## Optional extras
 
 - [CHARACTERS.md](CHARACTERS.md): once the basic setup works, give coworkers custom characters.

@@ -402,21 +402,7 @@ async function readHistoryRows(sql: Sql, botId: string): Promise<BotHistory> {
   const repos = [...pulls, ...commits].sort((a, b) => Date.parse(String(b.at)) - Date.parse(String(a.at)));
   return {
     bot_id: botId,
-    tasks: tasks.map((row) => {
-      const id = Number(row.id);
-      return {
-        id,
-        project: (row.project as string | null) ?? null,
-        summary: (row.summary as string | null) ?? null,
-        state: row.state === 'done' ? 'done' : 'in_progress',
-        started_at: iso(row.started_at as Date | string) ?? new Date().toISOString(),
-        finished_at: iso(row.finished_at as Date | string | null),
-        updates: updates
-          .filter((item) => Number(item.task_id) === id)
-          .map((item) => ({ at: iso(item.at as Date | string) ?? '', text: String(item.body) })),
-        shots: shots.filter((item) => Number(item.task_id) === id).map((item) => ({ id: Number(item.id), mime: String(item.mime) })),
-      };
-    }),
+    tasks: tasks.map((row) => toTask(row, updates, shots)),
     repos: repos.map((row) => ({
       type: row.kind === 'pr' ? 'pr' : 'commit',
       repo: String(row.repo),
@@ -426,6 +412,58 @@ async function readHistoryRows(sql: Sql, botId: string): Promise<BotHistory> {
       ...(row.number ? { number: Number(row.number) } : {}),
       ...(row.state ? { state: String(row.state) } : {}),
     })),
+  };
+}
+
+/**
+ * The latest tasks of many coworkers in three queries, for showing a whole floor to a linked office. Tasks without a
+ * title, an update or a screenshot are left out.
+ */
+export async function readRecentTasks(sql: Sql, botIds: readonly string[]): Promise<Map<string, HistoryTask[]>> {
+  return withSchema(sql, async () => {
+    const tasks = await sql`
+      SELECT id, bot_id, project, summary, state, started_at, finished_at FROM (
+        SELECT *, ROW_NUMBER() OVER (PARTITION BY bot_id ORDER BY started_at DESC, id DESC) AS place
+        FROM work_tasks t
+        WHERE bot_id = ANY(${botIds}::text[]) AND (
+          t.summary IS NOT NULL
+          OR EXISTS (SELECT 1 FROM work_updates u WHERE u.task_id = t.id)
+          OR EXISTS (SELECT 1 FROM work_shots s WHERE s.task_id = t.id)
+        )
+      ) AS ranked
+      WHERE place <= ${KEEP_TASKS}
+      ORDER BY started_at DESC, id DESC`;
+    const ids = tasks.map((row) => Number(row.id));
+    const updates = ids.length
+      ? await sql`SELECT task_id, body, at FROM work_updates WHERE task_id = ANY(${ids}::bigint[]) ORDER BY at ASC, id ASC`
+      : [];
+    const shots = ids.length
+      ? await sql`SELECT id, task_id, mime FROM work_shots WHERE task_id = ANY(${ids}::bigint[]) ORDER BY created_at ASC, id ASC`
+      : [];
+    const byBot = new Map<string, HistoryTask[]>();
+    for (const row of tasks) {
+      const bot = String(row.bot_id);
+      byBot.set(bot, [...(byBot.get(bot) ?? []), toTask(row, updates, shots)]);
+    }
+    return byBot;
+  });
+}
+
+type Row = Record<string, unknown>;
+
+function toTask(row: Row, updates: readonly Row[], shots: readonly Row[]): HistoryTask {
+  const id = Number(row.id);
+  return {
+    id,
+    project: (row.project as string | null) ?? null,
+    summary: (row.summary as string | null) ?? null,
+    state: row.state === 'done' ? 'done' : 'in_progress',
+    started_at: iso(row.started_at as Date | string) ?? new Date().toISOString(),
+    finished_at: iso(row.finished_at as Date | string | null),
+    updates: updates
+      .filter((item) => Number(item.task_id) === id)
+      .map((item) => ({ at: iso(item.at as Date | string) ?? '', text: String(item.body) })),
+    shots: shots.filter((item) => Number(item.task_id) === id).map((item) => ({ id: Number(item.id), mime: String(item.mime) })),
   };
 }
 

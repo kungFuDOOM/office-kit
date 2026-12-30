@@ -1,5 +1,6 @@
 import type { CharacterDef, DoorDef, Facing, MapDef, PropPlacement, Vec2, WorldData } from '../types';
 import { CRACK_AT, SWING_TIME } from '../sim/whip';
+import { ELEVATOR } from '../world/elevator';
 import type { ImageMap } from './assets';
 import { placeBubble, type Rect } from './bubble';
 import { cameraAxis, pickScale, type View } from './camera';
@@ -117,6 +118,8 @@ export interface Scene {
   sparks: readonly Spark[];
   effects?: readonly Effect[];
   bubbles: readonly Bubble[];
+  /** The elevator on the back wall of this room, with its light on when there is somewhere to go. */
+  elevator?: { lit: boolean } | null;
   /** 0 to 1, slides the view so speakers stay clear of the dialogue panel. */
   dialogue: number;
   time: number;
@@ -137,7 +140,7 @@ export class Renderer {
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
-    private readonly world: WorldData,
+    private world: WorldData,
     private readonly images: ImageMap,
   ) {
     const ctx = canvas.getContext('2d', { alpha: false });
@@ -155,6 +158,11 @@ export class Renderer {
     }
     const small = Math.min(cssW, cssH) < 500;
     this.view = { width, height, scale: pickScale(width, height, this.world.tileSize, small) };
+  }
+
+  /** Swaps the people for those of another floor. The rooms themselves stay the same. */
+  setWorld(world: WorldData): void {
+    this.world = world;
   }
 
   setWhipArt(art: WhipArt | null): void {
@@ -202,6 +210,8 @@ export class Renderer {
     const floor = this.floorFor(map);
     ctx.drawImage(floor, -this.camX, -this.camY, floor.width * view.scale, floor.height * view.scale);
 
+    if (scene.elevator) this.drawElevator(scene.elevator.lit);
+
     const drawables: Drawable[] = [];
     for (const prop of map.props) if (prop.layer === 'sorted') drawables.push({ y: prop.y, order: 0, prop });
     for (const laptop of scene.laptops) drawables.push({ y: laptop.y, order: 1, laptop });
@@ -235,6 +245,7 @@ export class Renderer {
       else drawPuff(pen, effect.age);
     }
     for (const door of map.doors) this.drawDoorLabel(door, player);
+    if (scene.elevator?.lit) this.drawElevatorSign(player);
     for (const actor of scene.actors) if (actor.overlay) this.drawOverlay(actor, actor.overlay, scene.time);
     for (const spark of scene.sparks) this.drawSpark(spark);
     if (scene.marker) this.drawMarker(scene.marker, scene.time);
@@ -299,6 +310,40 @@ export class Renderer {
     const height = def.height * scale;
     if (left > this.view.width || top > this.view.height || left + width < 0 || top + height < 0) return;
     this.ctx.drawImage(image, left, top, width, height);
+  }
+
+  /** 40 by 60 art pixels: a brass frame, two steel doors, a call button and a lamp. */
+  private drawElevator(lit: boolean): void {
+    const { ctx } = this;
+    const { scale } = this.view;
+    const at = this.toScreen(ELEVATOR.x, ELEVATOR.foot);
+    const box = (x: number, y: number, w: number, h: number, color: string): void => {
+      ctx.fillStyle = color;
+      ctx.fillRect(at.x + x * scale, at.y + y * scale, w * scale, h * scale);
+    };
+    box(0, -60, 40, 60, '#2b1a14');
+    box(2, -58, 36, 58, '#c99a3f');
+    box(3, -57, 34, 2, '#f2cf7a');
+    box(8, -54, 24, 7, '#2b1a14');
+    box(17, -52, 6, 3, lit ? '#7cf29a' : '#5b4334');
+    box(5, -45, 30, 45, '#2b1a14');
+    for (const left of [6, 21]) {
+      box(left, -44, 13, 43, '#9aa7b4');
+      box(left + 1, -43, 2, 41, '#c6d1db');
+      box(left + 10, -43, 2, 41, '#7b8794');
+    }
+    box(36, -26, 2, 6, '#2b1a14');
+    box(36, -24, 2, 2, lit ? '#7cf29a' : '#f2cf7a');
+  }
+
+  /** The sign hangs below the doors, so it covers neither the light nor the team signs beside it. */
+  private drawElevatorSign(player: Vec2): void {
+    const dx = Math.max(ELEVATOR.x - player.x, 0, player.x - (ELEVATOR.x + ELEVATOR.width));
+    const distance = Math.hypot(dx, Math.max(player.y - ELEVATOR.foot, 0));
+    // Up close the marker shows the name already.
+    if (distance < 1.6) return;
+    const at = this.toScreen(ELEVATOR.x + ELEVATOR.width / 2, ELEVATOR.foot + 0.3);
+    this.drawTag('Elevator', at.x, at.y, 1);
   }
 
   /** 20 by 15 art pixels, in the style of the laptop on the spare desk. */

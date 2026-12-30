@@ -12,6 +12,7 @@ import {
   type RepoItem,
 } from './_lib/history.js';
 import { badRequest, guard, json, readBody } from './_lib/http.js';
+import { syncLater } from './_lib/links.js';
 import { isBotId } from './_lib/roster.js';
 import { parseSeenAt } from './_lib/status.js';
 
@@ -54,20 +55,20 @@ export function POST(request: Request): Promise<Response> {
     if (!isBotId(id)) return badRequest('bot_id is not one of the coworkers.');
     const at = body.at === undefined ? new Date() : parseSeenAt(body.at);
     if (body.at !== undefined && !at) return badRequest('at has to be an ISO 8601 time with a time zone, not in the future.');
-    if (kind === 'task') {
-      const result = await recordTask(sql, id, { summary: body.summary, project: body.project, at: at ?? new Date(), shots: body.shots });
-      return json({ ok: true, ...result });
+    if (kind !== 'task' && kind !== 'update' && kind !== 'done') {
+      return badRequest('kind has to be task, update, done, import, sync or sync-check.');
     }
-    if (kind === 'update') {
-      if (typeof body.text !== 'string' && body.shots === undefined) return badRequest('update needs text or a screenshot.');
-      const result = await recordUpdate(sql, id, { text: body.text, at: at ?? new Date(), shots: body.shots });
-      return json({ ok: true, ...result });
-    }
-    if (kind === 'done') {
-      const result = await recordDone(sql, id, { text: body.text, at: at ?? new Date(), shots: body.shots });
-      return json({ ok: true, ...result });
-    }
-    return badRequest('kind has to be task, update, done, import, sync or sync-check.');
+    if (kind === 'update' && typeof body.text !== 'string' && body.shots === undefined) return badRequest('update needs text or a screenshot.');
+    const when = at ?? new Date();
+    const result =
+      kind === 'task'
+        ? await recordTask(sql, id, { summary: body.summary, project: body.project, at: when, shots: body.shots })
+        : kind === 'update'
+          ? await recordUpdate(sql, id, { text: body.text, at: when, shots: body.shots })
+          : await recordDone(sql, id, { text: body.text, at: when, shots: body.shots });
+    // Laptops on a guest floor get the news as well.
+    await syncLater(sql, request);
+    return json({ ok: true, ...result });
   });
 }
 

@@ -25,6 +25,7 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@neondatabase/serverless": "^1.2.2"
+    "@neondatabase/serverless": "^1.2.2",
+    "@vercel/functions": "^4.0.9"
   }
 }

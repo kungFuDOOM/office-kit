@@ -4,6 +4,7 @@ import { feedFor, timeAgo } from '../laptop/botFeed';
 import type { Activity, ActivityItem } from '../laptop/feed';
 import type { BotHistory, HistoryLoader, HistoryTask } from '../laptop/history';
 import type { ActivityLoader } from '../laptop/load';
+import type { FloorTask, ShareLevel } from '../links/types';
 import { cssUrl, loadImage } from './art';
 import { Avatar, button, el, handleDialogKeys, releaseFocus } from './dom';
 import { Showcase } from './showcase';
@@ -16,6 +17,16 @@ export interface LaptopOwner {
   /** Resolved url. */
   portrait: string;
   live?: LiveNote;
+  /** Set for a coworker of another office. Only what that office shares is shown. */
+  shared?: SharedLaptop;
+}
+
+export interface SharedLaptop {
+  officeName: string;
+  level: ShareLevel;
+  /** Null when the history could not be fetched. */
+  load(): Promise<FloorTask[] | null>;
+  shotUrl(id: number): string;
 }
 
 /** Resolved urls. Anything missing is replaced with plain colors. */
@@ -24,6 +35,8 @@ export interface LaptopArt {
   base: string;
   icon: string;
 }
+
+const localShot = (id: number): string => `/api/shot?id=${id}`;
 
 function plural(count: number, one: string): string {
   return `${count} ${one}${count === 1 ? '' : 's'}`;
@@ -85,6 +98,7 @@ export class LaptopView {
   /** Goes up with every open and close, so a slow download cannot fill somebody else's screen. */
   private visit = 0;
   private showcase: Showcase | null = null;
+  private shotUrl: (id: number) => string = localShot;
 
   constructor(root: HTMLElement, onClose: () => void, load: ActivityLoader, loadHistory: HistoryLoader | null = null) {
     this.root = root;
@@ -161,7 +175,8 @@ export class LaptopView {
     this.closeShot();
     this.overlay.hidden = false;
     this.dialog.classList.remove('is-job', 'is-light');
-    this.dialog.classList.toggle('is-repo', repoLaptop(owner.id) !== null);
+    this.dialog.classList.toggle('is-repo', !owner.shared && repoLaptop(owner.id) !== null);
+    this.shotUrl = owner.shared ? (id) => owner.shared!.shotUrl(id) : localShot;
     this.scroller.setAttribute('aria-label', 'Work history');
     this.scroller.replaceChildren(message('Starting up...', 'Fetching recent work.'));
     this.scroller.focus({ preventScroll: true });
@@ -179,6 +194,12 @@ export class LaptopView {
   }
 
   private async fill(owner: LaptopOwner, visit: number): Promise<void> {
+    // Another office's laptop never touches the history or the activity file of this one.
+    if (owner.shared) {
+      const tasks = owner.shared.level === 'status' ? [] : await owner.shared.load();
+      if (visit === this.visit) this.renderShared(owner.name, owner.shared, tasks);
+      return;
+    }
     const history = this.loadHistory ? await this.loadHistory(owner.id) : null;
     if (visit !== this.visit) return;
     // Project pictures live in the activity file, even after sync has stored the repo list.
@@ -241,6 +262,30 @@ export class LaptopView {
     this.scroller.replaceChildren(...parts);
   }
 
+  private renderShared(name: string, shared: SharedLaptop, tasks: FloorTask[] | null): void {
+    const { officeName, level } = shared;
+    const parts: HTMLElement[] = [];
+    if (level === 'status') {
+      parts.push(message('Only desk status is shared', `${officeName} shares whether ${name} is working, and nothing else. Task titles, history and screenshots stay private.`));
+    } else if (!tasks) {
+      parts.push(message('Could not load the history', `${officeName} did not answer. Close the laptop and try again.`));
+    } else {
+      if (level === 'titles') parts.push(el('p', 'laptop-count', `${officeName} shares task titles only`));
+      if (tasks.length === 0) parts.push(message('Nothing recorded yet', quietLine(name)));
+      tasks.forEach((task, i) => {
+        if (i === 0) {
+          parts.push(this.taskCard(task, true));
+          if (task.shots.length > 0) parts.push(this.shotRow(task, false));
+          if (task.updates.length > 0) parts.push(this.updateFeed(task));
+        } else {
+          parts.push(this.earlierTask(task));
+        }
+      });
+    }
+    this.scroller.scrollTop = 0;
+    this.scroller.replaceChildren(...parts);
+  }
+
   private fillTask(card: HTMLElement, task: HistoryTask): void {
     const state = task.state === 'done' ? 'Done' : 'In progress';
     card.append(el('p', 'history-state', state));
@@ -290,7 +335,7 @@ export class LaptopView {
     const row = el('div', earlier ? 'history-shots is-compact' : 'history-shots');
     for (const shot of task.shots) {
       const img = el('img', 'history-shot');
-      img.src = `/api/shot?id=${shot.id}`;
+      img.src = this.shotUrl(shot.id);
       img.alt = earlier ? 'Screenshot of earlier work' : 'Screenshot of the latest work';
       if (earlier) img.loading = 'lazy';
       const open = button('history-shot-open', '', () => this.openShot(img.src));
