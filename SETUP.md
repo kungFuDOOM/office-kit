@@ -13,7 +13,9 @@ Neon Postgres database. Follow the steps in order. Do not skip the checks.
   instead of guessing, and tell the owner what differs.
 
 You need: `git`, `gh` (signed in as the owner), Node 22.12 or newer, the Vercel CLI (`npx vercel`) and `openssl`.
-Python with Pillow is only needed to shrink large screenshots.
+To attach screenshots, the machine that runs `office-status` needs one of these: ffmpeg, ImageMagick, or Python with
+Pillow (`python3`). This goes for every screenshot, also a small one. Without any of them the rest is still sent and the
+screenshot is left out. `office-status import` and check-ins with `--wait` say so.
 
 ## Step 1: Make the owner's own private repo
 

@@ -20,6 +20,8 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      # office-status needs an image tool to attach screenshots, and the runner image has none.
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-pil
       - run: npm ci
       - run: npm run typecheck
       - run: npm test

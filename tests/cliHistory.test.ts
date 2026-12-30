@@ -81,11 +81,11 @@ afterAll(async () => {
   await db.close();
 });
 
-function run(args: string[]) {
+function run(args: string[], path = process.env.PATH ?? '') {
   return new Promise<{ code: number | null; out: string }>((done) => {
     const child = spawn(process.execPath, [script, ...args], {
       env: {
-        PATH: process.env.PATH ?? '',
+        PATH: path,
         HOME: folder,
         OFFICE_SEEN_DIR: join(folder, 'seen'),
         OFFICE_ENV_FILE: join(folder, 'missing.env'),
@@ -166,11 +166,14 @@ describe('office-status history, through the real CLI and API', () => {
       },
     }));
     seed('in_progress');
+    const first = await run(['import', file]);
+    expect(first.code).toBe(0);
     expect((await run(['import', file])).code).toBe(0);
-    expect((await run(['import', file])).code).toBe(0);
+    // A machine without an image tool cannot attach it. CI installs one, so there it always has to arrive.
+    const attached = process.env.CI || !first.out.includes('no image tool') ? 1 : 0;
     let page = await historyOf();
     expect(page.tasks).toHaveLength(1);
-    expect(page.tasks[0].shots).toHaveLength(1);
+    expect(page.tasks[0].shots).toHaveLength(attached);
     expect(page.tasks[0].state).toBe('in_progress');
     seed('done');
     expect((await run(['import', file])).code).toBe(0);
@@ -188,6 +191,19 @@ describe('office-status history, through the real CLI and API', () => {
     const file = join(folder, 'bad.json');
     writeFileSync(file, JSON.stringify({ bots: { nobody: { tasks: [] } } }));
     expect(await run(['import', file])).toMatchObject({ code: 1, out: expect.stringContaining('Unknown coworker') });
+  });
+
+  it('says so when no image tool is installed, and still records the update', async () => {
+    writeFileSync(join(folder, 'one.png'), PNG);
+    await run(['task', 'bytebot', 'Keep going', '--wait']);
+    // Nothing can be found on an empty folder as PATH. The CLI itself is started by its full path.
+    const result = await run(['update', 'bytebot', 'Still working', '--shot', join(folder, 'one.png'), '--wait'], folder);
+    expect(result.code).toBe(0);
+    expect(result.out).toContain('skipped screenshot');
+    expect(result.out).toContain('no image tool');
+    const page = await historyOf();
+    expect(page.tasks[0].shots).toHaveLength(0);
+    expect(page.tasks[0].updates.map((item: { text: string }) => item.text)).toContain('Still working');
   });
 
   it('skips an unreadable screenshot and still records the update', async () => {
