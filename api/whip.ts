@@ -3,6 +3,7 @@ import { authRequired, isBot, isOwner, unauthorized } from './_lib/auth.js';
 import { database } from './_lib/db.js';
 import { badRequest, guard, isObject, json, readBody } from './_lib/http.js';
 import { BOT_IDS, isBotId } from './_lib/roster.js';
+import { withSchema } from './_lib/schema.js';
 import { BOOST_MINUTES, clampSwarm, MAX_SWARM, OWN_ACTIONS, STALE_MINUTES, TASK_ACTION } from './_lib/status.js';
 import { sendWebhook } from './_lib/webhook.js';
 
@@ -26,7 +27,7 @@ export function POST(request: Request): Promise<Response> {
     // One statement, so there is never an event without its boost. Only someone at the desk has a swarm to boost, and a
     // whip is not a chat, so it does not touch the time of the last check-in. After a boost has run out, the first whip
     // starts over at 1. The new event does not count there, because every part sees the events from before.
-    const rows = await sql`
+    const rows = await withSchema(sql, () => sql`
       WITH event AS (
         INSERT INTO whip_events (bot_id, action, payload)
         VALUES (${id}, ${action}, ${payload && JSON.stringify(payload)}::jsonb)
@@ -43,7 +44,7 @@ export function POST(request: Request): Promise<Response> {
           AND updated_at >= NOW() - make_interval(mins => ${STALE_MINUTES}::int)
         RETURNING swarm_level
       )
-      SELECT event.id, event.created_at, COALESCE((SELECT swarm_level FROM boosted), 0) AS swarm_level FROM event`;
+      SELECT event.id, event.created_at, COALESCE((SELECT swarm_level FROM boosted), 0) AS swarm_level FROM event`);
     const whipId = Number(rows[0]?.id);
     const swarm = clampSwarm(rows[0]?.swarm_level);
     const sent = await sendWebhook({
@@ -65,9 +66,9 @@ export function GET(request: Request): Promise<Response> {
     if (!isBot(request)) return unauthorized();
     const sql = database();
     if (!sql) return json({ ok: true, mode: 'demo', events: [] });
-    const rows = await sql`
+    const rows = await withSchema(sql, () => sql`
       SELECT id, bot_id, action, payload, created_at FROM whip_events
-      WHERE handled_at IS NULL AND bot_id = ANY(${BOT_IDS}::text[]) ORDER BY created_at ASC LIMIT 100`;
+      WHERE handled_at IS NULL AND bot_id = ANY(${BOT_IDS}::text[]) ORDER BY created_at ASC LIMIT 100`);
     return json({ ok: true, mode: 'live', events: rows.map((row) => ({ ...row, id: Number(row.id) })) });
   });
 }

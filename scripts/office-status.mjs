@@ -291,6 +291,19 @@ function readRecord() {
 const OLD_OFFICE = 'waiting, this office does not take earlier times yet';
 const takesEarlierTimes = async () => (await call('GET', '/api/status')).acceptsSeenAt === true;
 
+/** Only asked after a screenshot failed, to tell a missing tool from a bad file. */
+function hasImageTool() {
+  return [
+    ['magick', ['-version']],
+    ['convert', ['-version']],
+    ['ffmpeg', ['-version']],
+    ['python3', ['-I', '-c', 'import PIL']],
+  ].some(([command, argv]) => spawnSync(command, argv, { stdio: 'ignore', timeout: 15_000 }).status === 0);
+}
+
+/** How a skipped screenshot is named in the answer. */
+const skippedShot = (name) => (hasImageTool() ? name : `${name} (no image tool: install ffmpeg, ImageMagick, or Python with Pillow)`);
+
 function compressShot(path) {
   const source = resolve(path);
   if (!existsSync(source)) return null;
@@ -333,7 +346,7 @@ function shotsOf(paths) {
   for (const path of paths) {
     const shot = compressShot(path);
     if (shot) shots.push(shot);
-    else skipped.push(path);
+    else skipped.push(skippedShot(path));
   }
   return { shots, skipped };
 }
@@ -634,7 +647,7 @@ async function importFile(file) {
         if (typeof shot !== 'string') continue;
         const packed = compressShot(resolve(folder, shot));
         if (packed) shots.push(packed);
-        else skipped.push(shot);
+        else skipped.push(skippedShot(shot));
       }
       tasks.push({ ...task, screenshots: undefined, shots });
     }

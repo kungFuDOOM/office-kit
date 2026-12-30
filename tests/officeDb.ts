@@ -67,11 +67,15 @@ const SCHEMA = `
 
 export const db = new PGlite();
 
-export async function emptyOffice(): Promise<void> {
+/** A database that was just made: no tables at all. */
+export async function emptyDatabase(): Promise<void> {
   resetSchemaCache();
-  await db.exec(
-    `DROP TABLE IF EXISTS work_shots, work_updates, work_tasks, repo_items, office_sync, bot_status, whip_events; ${SCHEMA}`,
-  );
+  await db.exec('DROP TABLE IF EXISTS work_shots, work_updates, work_tasks, repo_items, office_sync, bot_status, whip_events');
+}
+
+export async function emptyOffice(): Promise<void> {
+  await emptyDatabase();
+  await db.exec(SCHEMA);
 }
 
 /** Stands in for the driver, with the same tagged template. */
