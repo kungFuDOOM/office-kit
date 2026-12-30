@@ -1,8 +1,12 @@
-/** Turns another office's floor into a world and a live status the game already knows how to show. */
-import { CONFIG, OWNER_SPRITE, type Coworker, type OfficeConfig } from '../config/office';
+/**
+ * Turns another office's floor into a world and a live status the game already knows how to show. A linked floor is
+ * one room of its own with everybody at a desk, so that the whole team is in view on arrival. It is built here from
+ * the tiles and furniture of the kit, and looks unlike any room of the home office.
+ */
+import { CONFIG, OWNER_SPRITE } from '../config/office';
 import type { BotLive, LiveBots } from '../live/status';
-import type { WorldData } from '../types';
-import { staffWorld } from '../world/staffing';
+import { PLAYER_ID, type LinkedRoom, type MapDef, type NpcDef, type PropPlacement, type Rect, type WorldData } from '../types';
+import { ELEVATOR } from '../world/elevator';
 import type { FloorBot } from './types';
 
 /** No configured coworker can have an id like this, so a visitor never borrows the name or work of a local one. */
@@ -13,20 +17,145 @@ export function floorSprite(world: WorldData, sprite: string, index: number): st
   return sprite && sprite !== OWNER_SPRITE && Object.hasOwn(world.characters, sprite) ? sprite : `worker-0${(index % 6) + 1}`;
 }
 
-/** The empty office with the other team at its desks. `empty` still has its characters under their sprite names. */
-export function floorWorld(empty: WorldData, officeName: string, bots: readonly FloorBot[]): WorldData {
-  const coworkers: Coworker[] = bots.map((bot, i) => ({
-    id: floorId(i),
-    name: bot.name,
-    role: bot.role,
-    bio: `Works at ${officeName}.`,
-    sprite: floorSprite(empty, bot.sprite, i),
-    zone: null,
-    repos: [],
-    aliases: [],
-  }));
-  const config: OfficeConfig = { ...CONFIG, officeName, coworkers };
-  return staffWorld(empty, config);
+export const FLOOR_MAP = 'floor';
+
+export interface FloorLayout {
+  /** A guest floor in this office, or a visit to theirs. Each has its own colors. */
+  kind: 'guest' | 'visit';
+  /** A screen taller than wide, which gets fewer desks side by side. */
+  narrow: boolean;
+  title: string;
+  subtitle: string;
+}
+
+/** Desks are this many tiles apart, both ways. */
+const PITCH = 3;
+/** The chairs of the first row. */
+const FIRST_ROW = 4;
+const DESKS = ['dev_desk_code', 'dev_desk_art', 'dev_desk_extra', 'dev_desk_print'] as const;
+const COLORS = ['#d9542b', '#4f86f7', '#22c55e', '#a855f7', '#eab308', '#06b6d4'] as const;
+
+const STYLES = {
+  guest: { floor: 'floor_dev_carpet', wall: 'dev' },
+  visit: { floor: 'floor_mahogany', wall: 'boss' },
+} as const;
+
+const columns = (count: number, narrow: boolean): number =>
+  Math.max(1, narrow ? Math.min(count, 3) : count <= 4 ? count : count <= 8 ? 4 : count <= 10 ? 5 : 6);
+
+const prop = (type: string, x: number, y: number, collision?: Rect, layer: PropPlacement['layer'] = 'sorted'): PropPlacement => ({
+  id: `${type}_${x}_${y}`,
+  type,
+  x,
+  y,
+  layer,
+  ...(collision ? { collision } : {}),
+});
+
+/** A piece of furniture that stands on the floor, solid around its foot. */
+const standing = (type: string, x: number, y: number, w: number, h = 0.65): PropPlacement =>
+  prop(type, x, y, { x: x - w / 2, y: y - h - 0.05, w, h });
+
+function floorRoom(npcs: NpcDef[], cols: number, x0: number, { kind, narrow, title, subtitle }: FloorLayout): MapDef {
+  const rows = Math.max(1, Math.ceil(npcs.length / cols));
+  const width = narrow ? 11 : 20;
+  const end = FIRST_ROW + rows * PITCH;
+  // Tall enough to fill a phone, whose tiles can be small.
+  const height = Math.max(narrow ? 22 : 12, end + 2);
+  const { floor, wall } = STYLES[kind];
+
+  const line = (edge: string, fill: string): string => edge + fill.repeat(width - 2) + edge;
+  const ground = [
+    line('#', '#'),
+    line('#', 'T'),
+    line('#', 'B'),
+    ...Array.from({ length: height - 4 }, () => line('#', '.')),
+    line('#', '#'),
+  ];
+  const overlay = ground.map((_, y) => (y === 3 ? line(' ', 'S') : ' '.repeat(width)));
+
+  const props: PropPlacement[] = npcs.map((npc, i) => {
+    const x = npc.x + 0.5;
+    const y = npc.y + 1.52;
+    // Narrower than the picture, which leaves a way through between two desks.
+    return { ...prop(DESKS[i % DESKS.length]!, x, y, { x: x - 0.7, y: y - 0.67, w: 1.4, h: 0.44 }), id: `desk_${i}` };
+  });
+  const bottom = height - 1.3;
+  props.push(
+    standing('fengshui_bamboo', 1.7, bottom, 0.9),
+    standing('fengshui_monstera', width - 1.7, bottom, 1),
+  );
+  // What is left below the desks becomes a corner to sit in.
+  const middle = width / 2;
+  if (height - 1 - end >= 3) {
+    const y = end + 1.9;
+    props.push(
+      prop('fengshui_sage_rug', middle, y - 0.1, undefined, 'floor'),
+      standing('sofa_teal', middle, y, 2.8, 0.8),
+      standing('plant_potted', middle - 3, y, 0.8, 0.6),
+      standing('plant_potted', middle + 3, y, 0.8, 0.6),
+    );
+  }
+  if (!narrow) {
+    props.push(
+      prop('whiteboard', 4.5, 2.85, undefined, 'floor'),
+      prop('framed_poster_dev', 15.5, 2.3, undefined, 'floor'),
+    );
+    if (x0 >= 4) props.push(standing('water_cooler', 2, 7.6, 0.9, 0.6), standing('plant_ficus', width - 2, 7.6, 1.2, 0.7));
+  }
+
+  // In the first aisle, between two desks and out of reach of both rows, so that nobody is covered on arrival. Not two
+  // whole numbers, which teleport would take for a tile and move to its center.
+  const arrival = { x: x0 + (cols > 1 ? PITCH * Math.floor(cols / 2) - 1 : 2), y: FIRST_ROW + 2.05 };
+  const linked: LinkedRoom = { sign: { title, subtitle }, elevator: { x: 1.25, foot: ELEVATOR.foot }, arrival };
+
+  return {
+    id: FLOOR_MAP,
+    name: title,
+    width,
+    height,
+    spawn: { x: Math.floor(arrival.x), y: Math.floor(arrival.y) },
+    ground,
+    overlay,
+    legend: {
+      '.': floor,
+      '#': `wall_${wall}_cap`,
+      T: `wall_${wall}_top`,
+      B: `wall_${wall}_bot`,
+      S: 'ov_shadow_top',
+    },
+    props,
+    doors: [],
+    npcs,
+    objects: [],
+    lighting: kind === 'guest' ? { color: '#8ecbff', alpha: 0.06 } : { color: '#ffb870', alpha: 0.06 },
+    linked,
+  };
+}
+
+/** One room with the other team at its desks. `empty` still has its characters under their sprite names. */
+export function floorWorld(empty: WorldData, bots: readonly FloorBot[], layout: FloorLayout): WorldData {
+  const cols = columns(bots.length, layout.narrow);
+  const x0 = Math.floor(((layout.narrow ? 11 : 20) - (PITCH * (cols - 1) + 1)) / 2);
+  const characters: WorldData['characters'] = {};
+  const owner = empty.characters[CONFIG.owner.sprite];
+  if (owner) characters[PLAYER_ID] = owner;
+  const npcs = bots.map((bot, i): NpcDef => {
+    const art = empty.characters[floorSprite(empty, bot.sprite, i)];
+    if (art) characters[floorId(i)] = art;
+    return {
+      id: floorId(i),
+      name: bot.name,
+      role: bot.role,
+      x: x0 + (i % cols) * PITCH,
+      y: FIRST_ROW + Math.floor(i / cols) * PITCH,
+      facing: 'down',
+      behavior: 'desk',
+      wanderRadius: 0,
+      color: COLORS[i % COLORS.length]!,
+    };
+  });
+  return { ...empty, startMap: FLOOR_MAP, characters, maps: { [FLOOR_MAP]: floorRoom(npcs, cols, x0, layout) } };
 }
 
 export function floorStatus(bots: readonly FloorBot[]): LiveBots {

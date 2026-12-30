@@ -304,7 +304,8 @@ export class Game {
         errand: null,
       }));
       const first = room.bots.find((bot) => bot.activity.kinds.length > 0);
-      if (first) this.nodOff(first, first.activity.kinds[0] ?? 'doze', OPENING_SLACK_TIME);
+      // On a linked floor nobody is made up to be slacking, their status is real.
+      if (first && !deps.remote) this.nodOff(first, first.activity.kinds[0] ?? 'doze', OPENING_SLACK_TIME);
       this.rooms.set(map.id, room);
       for (const bot of room.bots) {
         this.bots.push(bot);
@@ -360,7 +361,8 @@ export class Game {
     this.deps.input.clear();
     this.deps.ui.hideTitle();
     this.deps.touch.setVisible(true);
-    this.deps.ui.showBanner(this.room.map.name);
+    // A linked floor has its name on the wall and in the bar already.
+    if (!this.room.map.linked) this.deps.ui.showBanner(this.room.map.name);
   }
 
   /** Advances by real elapsed seconds. Long gaps, such as a hidden tab, are cut short. */
@@ -1195,8 +1197,8 @@ export class Game {
         : null;
     }
     const bot = room.bots.find((candidate) => candidate.npc.id === target.id);
-    // The speech bubble and the start of a new task take the spot above the head.
-    if (!bot || bot.speech || bot.errand?.phase === 'pop') return null;
+    // The speech bubble and the start of a new task take the spot above the head. A linked floor has name plates.
+    if (!bot || bot.speech || bot.errand?.phase === 'pop' || deps.remote) return null;
     const { npc } = bot;
     return {
       x: npc.x,
@@ -1226,6 +1228,11 @@ export class Game {
     if (spot && !isSlack(spot.mood)) {
       actor.mood = { picture: spot.mood, phase: ((spot.x * 5 + spot.y * 3) % 11) / 11 };
     }
+    if (this.deps.remote) {
+      const working = bot.live?.status === 'working';
+      actor.plate = { name: staffInfo(npc.id, npc.def).name, working };
+      if (!working && !actor.mood) actor.mood = { picture: 'coffee', phase: (bot.home.def.x % 7) / 7 };
+    }
     if (paused) return actor;
     if (errand?.phase === 'pop') actor.lift = hop(POP_TIME - errand.left);
     else if (bot.busy > 0 && npc.mode !== 'talk') actor.lift = Math.abs(Math.sin(this.time * 18));
@@ -1246,7 +1253,7 @@ export class Game {
       swing: this.whip.time,
       sparks: this.sparks,
       effects: this.effects,
-      elevator: this.room.objects.some(({ id }) => id === ELEVATOR_ID) ? { lit: this.elevatorLit } : null,
+      elevator: this.room.objects.some(({ id }) => id === ELEVATOR_ID) ? { lit: this.elevatorLit, ...this.room.map.linked?.elevator } : null,
       // The dialogue panel is the only one talking while it is open.
       bubbles: this.room.bots.flatMap((bot) => {
         const { npc } = bot;

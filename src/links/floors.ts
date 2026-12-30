@@ -3,8 +3,7 @@ import type { Game, RemoteFloor } from '../game';
 import type { WorldData } from '../types';
 import { floorQuery, type FloorRef, type FloorView, type LinksClient } from './client';
 import { ACCESS_NAMES, SHARE_NAMES } from './types';
-import { floorId, floorStatus, floorWorld, rosterKey } from './world';
-import { ELEVATOR_SPOT } from '../world/elevator';
+import { FLOOR_MAP, floorId, floorStatus, floorWorld, rosterKey, type FloorLayout } from './world';
 
 export const FLOOR_POLL_MS = 5000;
 
@@ -18,6 +17,8 @@ export interface FloorsDeps {
   show: (world: WorldData | null) => void;
   bar: (text: string | null) => void;
   toast: (text: string) => void;
+  /** True on a screen taller than wide. */
+  narrow?: () => boolean;
 }
 
 interface Visit {
@@ -27,11 +28,24 @@ interface Visit {
   roster: string;
   /** 2 and up for guest floors. */
   number: number | null;
+  /** What this office called the invite of a guest floor. */
+  label: string;
+  narrow: boolean;
 }
 
-export function floorTitle(view: FloorView, ref: FloorRef, number: number | null): string {
-  if (ref.kind === 'guest') return `Floor ${number ?? 2}: Guest - ${view.officeName}`;
+/** The name of a guest floor: the label of its invite, or else who is on it. */
+export const guestFloorName = (number: number, label: string, officeName: string): string =>
+  `Floor ${number}: ${label || `Guest - ${officeName}`}`;
+
+export function floorTitle(view: FloorView, ref: FloorRef, number: number | null, label = ''): string {
+  if (ref.kind === 'guest') return guestFloorName(number ?? 2, label, view.officeName);
   return `Visiting: ${view.officeName} - ${ACCESS_NAMES[view.accessLevel]} (${SHARE_NAMES[view.shareLevel]})`;
+}
+
+/** What the plaque on the back wall says. */
+function floorSign(view: FloorView, ref: FloorRef, number: number | null, label: string): Pick<FloorLayout, 'title' | 'subtitle'> {
+  if (ref.kind === 'guest') return { title: floorTitle(view, ref, number, label), subtitle: `Guest team from ${view.officeName}` };
+  return { title: `Visiting: ${view.officeName}`, subtitle: `${ACCESS_NAMES[view.accessLevel]} \u00b7 ${SHARE_NAMES[view.shareLevel]}` };
 }
 
 export class Floors {
@@ -62,7 +76,7 @@ export class Floors {
   }
 
   /** False when that floor could not be fetched, and the player stays where they are. */
-  async go(ref: FloorRef, number: number | null = null): Promise<boolean> {
+  async go(ref: FloorRef, number: number | null = null, label = ''): Promise<boolean> {
     const turn = ++this.turn;
     clearTimeout(this.timer);
     const result = await this.deps.client.floor(ref);
@@ -74,11 +88,13 @@ export class Floors {
     }
     this.game.suspend();
     const view = result.value;
-    const game = this.build(ref, view);
-    this.visit = { ref, game, view, roster: rosterKey(view.bots), number };
+    const narrow = this.deps.narrow?.() ?? false;
+    // The bar comes first, so the screen already has its final size when the floor shows up.
+    this.deps.bar(floorTitle(view, ref, number, label));
+    const { game, arrival } = this.build(ref, view, number, label, narrow);
+    this.visit = { ref, game, view, roster: rosterKey(view.bots), number, label, narrow };
     game.start();
-    game.teleport('lobby', ELEVATOR_SPOT.x, ELEVATOR_SPOT.y);
-    this.deps.bar(floorTitle(view, ref, number));
+    game.teleport(FLOOR_MAP, arrival.x, arrival.y);
     this.schedule();
     return true;
   }
@@ -100,23 +116,34 @@ export class Floors {
     }
     const view = result.value;
     const roster = rosterKey(view.bots);
-    const same = roster === visit.roster && view.shareLevel === visit.view.shareLevel;
+    const narrow = this.deps.narrow?.() ?? false;
+    const { view: old } = visit;
+    const same =
+      roster === visit.roster &&
+      narrow === visit.narrow &&
+      view.shareLevel === old.shareLevel &&
+      view.accessLevel === old.accessLevel &&
+      view.officeName === old.officeName;
     visit.view = view;
     if (same) {
       visit.game.applyStatus('local', floorStatus(view.bots));
     } else {
-      const { map, player } = visit.game.getState();
+      const { player } = visit.game.getState();
       visit.game.suspend();
-      visit.game = this.build(visit.ref, view);
+      const { game, arrival } = this.build(visit.ref, view, visit.number, visit.label, narrow);
+      visit.game = game;
       visit.roster = roster;
-      visit.game.start();
-      visit.game.teleport(map, player.x, player.y);
+      const moved = narrow !== visit.narrow;
+      visit.narrow = narrow;
+      game.start();
+      // Stays put where that is still possible. After turning the screen the room is another shape.
+      if (moved || !game.teleport(FLOOR_MAP, player.x, player.y)) game.teleport(FLOOR_MAP, arrival.x, arrival.y);
     }
-    this.deps.bar(floorTitle(view, visit.ref, visit.number));
+    this.deps.bar(floorTitle(view, visit.ref, visit.number, visit.label));
   }
 
-  private build(ref: FloorRef, view: FloorView): Game {
-    const world = floorWorld(this.deps.empty, view.officeName, view.bots);
+  private build(ref: FloorRef, view: FloorView, number: number | null, label: string, narrow: boolean) {
+    const world = floorWorld(this.deps.empty, view.bots, { kind: ref.kind, narrow, ...floorSign(view, ref, number, label) });
     const botAt = (id: string) => view.bots.findIndex((_, i) => floorId(i) === id);
     this.deps.show(world);
     const game = this.deps.makeGame(world, {
@@ -133,7 +160,7 @@ export class Floors {
       },
     });
     game.applyStatus('local', floorStatus(view.bots));
-    return game;
+    return { game, arrival: world.maps[FLOOR_MAP]!.linked!.arrival };
   }
 
   private schedule(): void {

@@ -2,13 +2,14 @@
 import type { FloorRef, InviteRow, LinkRow, LinksClient, Overview } from '../links/client';
 import { ACCESS_NAMES, SHARE_LEVELS, SHARE_NAMES, type AccessLevel, type ShareLevel } from '../links/types';
 import { timeAgo } from '../laptop/botFeed';
+import { guestFloorName } from '../links/floors';
 import { button, el, handleDialogKeys, releaseFocus } from './dom';
 
 export interface LinksHandlers {
   client: LinksClient;
   /** The floor the player is on, null for Floor 1. */
   current(): FloorRef | null;
-  go(ref: FloorRef | null, number: number | null): void | Promise<void>;
+  go(ref: FloorRef | null, number: number | null, label?: string): void | Promise<void>;
   close(): void;
   /** Whether there is another floor to go to. */
   lit(on: boolean): void;
@@ -189,9 +190,9 @@ export class LinksView {
     const joined = links.filter((link) => !link.revoked);
     this.handlers.lit(guests.length > 0 || links.length > 0);
     const here = this.handlers.current();
-    const floor = (title: string, note: string, ref: FloorRef | null, number: number | null): HTMLElement => {
+    const floor = (title: string, note: string, ref: FloorRef | null, number: number | null, label?: string): HTMLElement => {
       const current = ref ? here?.kind === ref.kind && here.id === ref.id : here === null;
-      const go = button('btn btn-small', current ? 'You are here' : 'Go', () => void this.handlers.go(ref, number));
+      const go = button('btn btn-small', current ? 'You are here' : 'Go', () => void this.handlers.go(ref, number, label));
       go.disabled = current;
       return this.row(title, note, go);
     };
@@ -199,10 +200,11 @@ export class LinksView {
       floor('Floor 1: Your Office', 'Where your own team works.', null, null),
       ...guests.map((invite, i) =>
         floor(
-          `Floor ${i + 2}: Guest - ${invite.guestFloor!.officeName}`,
-          `Shares: ${SHARE_NAMES[invite.guestFloor!.shareLevel] ?? 'Status only'}`,
+          guestFloorName(i + 2, invite.label, invite.guestFloor!.officeName),
+          `Guest team from ${invite.guestFloor!.officeName}. Shares: ${SHARE_NAMES[invite.guestFloor!.shareLevel] ?? 'Status only'}`,
           { kind: 'guest', id: invite.id },
           i + 2,
+          invite.label,
         ),
       ),
       ...joined.map((link) =>

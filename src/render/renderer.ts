@@ -41,6 +41,7 @@ const OVERLAY_TEXT: Readonly<Record<OverlayName, string>> = {
   hustle: '>>>',
 };
 const UI_FONT = 'ui-rounded, "Trebuchet MS", "Segoe UI", system-ui, sans-serif';
+const SIGN_FONT = 'ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace';
 
 export interface Actor {
   id: string;
@@ -59,6 +60,8 @@ export interface Actor {
   work?: { swarm: number; busy: boolean } | null;
   /** Set for someone on a break, with a number from 0 to 1 that keeps the pictures of a crowd out of step. */
   mood?: { picture: MoodPicture; phase: number } | null;
+  /** The name plate on the desk, with whether they are at work. Only on linked floors. */
+  plate?: { name: string; working: boolean } | null;
 }
 
 /** A short effect around somebody's feet. */
@@ -119,19 +122,19 @@ export interface Scene {
   effects?: readonly Effect[];
   bubbles: readonly Bubble[];
   /** The elevator on the back wall of this room, with its light on when there is somewhere to go. */
-  elevator?: { lit: boolean } | null;
+  elevator?: { lit: boolean; x?: number; foot?: number } | null;
   /** 0 to 1, slides the view so speakers stay clear of the dialogue panel. */
   dialogue: number;
   time: number;
 }
 
-type Drawable = { y: number; order: number; prop?: PropPlacement; laptop?: DeskLaptop; actor?: Actor };
+type Drawable = { y: number; order: number; prop?: PropPlacement; laptop?: DeskLaptop; actor?: Actor; plate?: Actor };
 
 export class Renderer {
   private readonly ctx: CanvasRenderingContext2D;
   private view: View = { width: 1, height: 1, scale: 1 };
   private dpr = 1;
-  private readonly floors = new Map<string, HTMLCanvasElement>();
+  private readonly floors = new WeakMap<MapDef, HTMLCanvasElement>();
   private whipArt: WhipArt | null = null;
   private reducedMotion = false;
   private hud: () => readonly Rect[] = () => [];
@@ -198,8 +201,16 @@ export class Renderer {
 
     this.camX = cameraAxis(Math.round(player.x * unit), view.width, map.width * unit);
     this.camY = cameraAxis(Math.round(player.y * unit), view.height, map.height * unit);
-    const lowest = Math.round(player.y * unit - view.height * 0.46);
-    if (lowest > this.camY) this.camY += Math.round((lowest - this.camY) * scene.dialogue);
+    if (map.linked) {
+      // A room that all but fits stays centered, so no desk hangs off one side.
+      const spare = view.width - map.width * unit;
+      if (spare < 0 && -spare <= 2 * unit) this.camX = -Math.ceil(spare / 2);
+      // The player walks low on the screen, which keeps the sign and the first desks in view for as long as possible.
+      const lowest = Math.max(map.height * unit - view.height, 0);
+      if (lowest > 0) this.camY = Math.min(Math.max(Math.round(player.y * unit - view.height * 0.65), 0), lowest);
+    }
+    const low = Math.round(player.y * unit - view.height * 0.46);
+    if (low > this.camY) this.camY += Math.round((low - this.camY) * scene.dialogue);
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalAlpha = 1;
@@ -210,18 +221,24 @@ export class Renderer {
     const floor = this.floorFor(map);
     ctx.drawImage(floor, -this.camX, -this.camY, floor.width * view.scale, floor.height * view.scale);
 
-    if (scene.elevator) this.drawElevator(scene.elevator.lit);
+    if (scene.elevator) this.drawElevator(scene.elevator);
+    if (map.linked) this.drawSign(map.linked.sign, map.width);
 
     const drawables: Drawable[] = [];
     for (const prop of map.props) if (prop.layer === 'sorted') drawables.push({ y: prop.y, order: 0, prop });
     for (const laptop of scene.laptops) drawables.push({ y: laptop.y, order: 1, laptop });
-    for (const actor of scene.actors) drawables.push({ y: actor.y, order: 2, actor });
+    for (const actor of scene.actors) {
+      drawables.push({ y: actor.y, order: 2, actor });
+      // A plate hangs on the desk in front, so whoever walks past that desk goes over it.
+      if (actor.plate) drawables.push({ y: actor.y + 1.05, order: 1, plate: actor });
+    }
     drawables.push({ y: player.y, order: 3, actor: player });
     drawables.sort((a, b) => a.y - b.y || a.order - b.order);
     for (const item of drawables) if (item.actor) this.drawShadow(item.actor);
     for (const item of drawables) {
       if (item.prop) this.drawProp(item.prop);
       else if (item.laptop) this.drawLaptop(item.laptop);
+      else if (item.plate?.plate) this.drawPlate(item.plate, item.plate.plate);
       else if (item.actor === player && scene.swing !== null) this.drawSwing(player, scene.swing);
       else if (item.actor) {
         const { work } = item.actor;
@@ -245,7 +262,8 @@ export class Renderer {
       else drawPuff(pen, effect.age);
     }
     for (const door of map.doors) this.drawDoorLabel(door, player);
-    if (scene.elevator?.lit) this.drawElevatorSign(player);
+    // On a linked floor the desks are right below the doors.
+    if (scene.elevator?.lit && !map.linked) this.drawElevatorSign(player);
     for (const actor of scene.actors) if (actor.overlay) this.drawOverlay(actor, actor.overlay, scene.time);
     for (const spark of scene.sparks) this.drawSpark(spark);
     if (scene.marker) this.drawMarker(scene.marker, scene.time);
@@ -254,7 +272,7 @@ export class Renderer {
 
   /** Ground, overlay and still floor props never change, so each room is flattened once. */
   private floorFor(map: MapDef): HTMLCanvasElement {
-    const cached = this.floors.get(map.id);
+    const cached = this.floors.get(map);
     if (cached) return cached;
     const size = this.world.tileSize;
     const canvas = document.createElement('canvas');
@@ -289,7 +307,7 @@ export class Renderer {
       const top = Math.round(prop.y * size - def.anchorY);
       ctx.drawImage(image, left, top, def.width, def.height);
     }
-    this.floors.set(map.id, canvas);
+    this.floors.set(map, canvas);
     return canvas;
   }
 
@@ -313,10 +331,10 @@ export class Renderer {
   }
 
   /** 40 by 60 art pixels: a brass frame, two steel doors, a call button and a lamp. */
-  private drawElevator(lit: boolean): void {
+  private drawElevator({ lit, x: left = ELEVATOR.x, foot = ELEVATOR.foot }: NonNullable<Scene['elevator']>): void {
     const { ctx } = this;
     const { scale } = this.view;
-    const at = this.toScreen(ELEVATOR.x, ELEVATOR.foot);
+    const at = this.toScreen(left, foot);
     const box = (x: number, y: number, w: number, h: number, color: string): void => {
       ctx.fillStyle = color;
       ctx.fillRect(at.x + x * scale, at.y + y * scale, w * scale, h * scale);
@@ -334,6 +352,129 @@ export class Renderer {
     }
     box(36, -26, 2, 6, '#2b1a14');
     box(36, -24, 2, 2, lit ? '#7cf29a' : '#f2cf7a');
+  }
+
+  /** The plaque of a linked floor, in the middle of its back wall and clear of the elevator. */
+  private drawSign({ title, subtitle }: { title: string; subtitle: string }, mapWidth: number): void {
+    const { ctx, view, dpr } = this;
+    const unit = this.world.tileSize * view.scale;
+    const center = this.toScreen(mapWidth / 2, 1.5);
+    const widest = Math.min(8, mapWidth - 5.4) * unit;
+    const pad = Math.round(10 * dpr);
+    const room = widest - pad * 2;
+    /** One line if a slightly smaller size does it, else at most two, and shortened only when even that is too long. */
+    const fit = (text: string, from: number, to: number): { lines: string[]; font: string; size: number } => {
+      for (let size = from; size >= from - 5 && size >= to; size--) {
+        const font = `700 ${Math.round(size * dpr)}px ${SIGN_FONT}`;
+        ctx.font = font;
+        if (ctx.measureText(text).width <= room) return { lines: [text], font, size };
+      }
+      for (let size = from; ; size--) {
+        const font = `700 ${Math.round(size * dpr)}px ${SIGN_FONT}`;
+        ctx.font = font;
+        const lines: string[] = [];
+        for (const word of text.split(' ')) {
+          const last = lines.at(-1);
+          const longer = last === undefined ? word : `${last} ${word}`;
+          if (last !== undefined && ctx.measureText(longer).width > room) lines.push(word);
+          else lines[Math.max(lines.length - 1, 0)] = longer;
+        }
+        const fits = lines.length <= 2 && lines.every((line) => ctx.measureText(line).width <= room);
+        if (!fits && size > to) continue;
+        const shown = lines.slice(0, 2).map((line, i) => this.shorten(i === 1 ? lines.slice(1).join(' ') : line, room));
+        return { lines: shown, font, size };
+      }
+    };
+    const parts = [
+      { ...fit(title, 20, 13), color: '#fff6e0' },
+      { ...fit(subtitle, 13, 11), color: '#ecd6a4' },
+    ];
+    const rows = parts.flatMap(({ lines, font, size, color }) =>
+      lines.map((line) => ({ line, font, color, height: Math.round(size * 1.25 * dpr) })),
+    );
+    const width =
+      Math.ceil(
+        Math.max(
+          ...rows.map(({ line, font }) => {
+            ctx.font = font;
+            return ctx.measureText(line).width;
+          }),
+        ),
+      ) +
+      pad * 2;
+    const height = rows.reduce((sum, row) => sum + row.height, 0) + pad;
+    const left = Math.round(center.x - width / 2);
+    const top = Math.round(center.y - height / 2);
+    const edge = Math.round(3 * dpr);
+    ctx.fillStyle = '#2b1a14';
+    ctx.fillRect(left - edge * 2, top - edge * 2, width + edge * 4, height + edge * 4);
+    ctx.fillStyle = '#c99a3f';
+    ctx.fillRect(left - edge, top - edge, width + edge * 2, height + edge * 2);
+    ctx.fillStyle = '#4a2a18';
+    ctx.fillRect(left, top, width, height);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    let y = top + pad / 2;
+    for (const row of rows) {
+      ctx.font = row.font;
+      ctx.fillStyle = row.color;
+      ctx.fillText(row.line, center.x, y + row.height / 2);
+      y += row.height;
+    }
+  }
+
+  /** The text with dots at the end when it is wider than that, in the current font. */
+  private shorten(text: string, widest: number): string {
+    let shown = text;
+    const chars = Array.from(text);
+    while (chars.length > 1 && this.ctx.measureText(shown).width > widest) {
+      chars.pop();
+      shown = `${chars.join('').trimEnd()}...`;
+    }
+    return shown;
+  }
+
+  /** Name and status on the front of the desk. */
+  private drawPlate(actor: Actor, { name, working }: NonNullable<Actor['plate']>): void {
+    const { ctx, dpr, view } = this;
+    const at = this.toScreen(actor.x, actor.y + 0.95);
+    const unit = this.world.tileSize * view.scale;
+    // Small tiles only have room for the name. The dot and the picture overhead still tell the status.
+    const small = unit / dpr < 40;
+    const nameFont = `700 ${Math.round((small ? 11 : 12) * dpr)}px ${UI_FONT}`;
+    const statusFont = `700 ${Math.round(10 * dpr)}px ${UI_FONT}`;
+    const dot = Math.round(6 * dpr);
+    const gap = Math.round(4 * dpr);
+    ctx.font = nameFont;
+    const shown = this.shorten(name, 2.6 * unit - 12 * dpr - (small ? dot + gap : 0));
+    const nameWidth = ctx.measureText(shown).width + (small ? dot + gap : 0);
+    const status = working ? 'Working' : 'On a break';
+    ctx.font = statusFont;
+    const statusWidth = small ? 0 : ctx.measureText(status).width + dot + gap;
+    const width = Math.ceil(Math.max(nameWidth, statusWidth) + 12 * dpr);
+    const height = Math.round((small ? 18 : 30) * dpr);
+    const left = Math.round(at.x - width / 2);
+    const top = Math.round(at.y - height / 2);
+    ctx.fillStyle = '#3a2418';
+    ctx.fillRect(left - 2 * dpr, top - 2 * dpr, width + 4 * dpr, height + 4 * dpr);
+    ctx.fillStyle = '#fbeccb';
+    ctx.fillRect(left, top, width, height);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    /** A line in the middle of the plate, with the status dot in front where asked. */
+    const line = (text: string, font: string, color: string, y: number, total: number, marked: boolean): void => {
+      let x = Math.round(at.x - total / 2);
+      if (marked) {
+        ctx.fillStyle = working ? '#4d9a4a' : '#b98d5f';
+        ctx.fillRect(x, Math.round(y - dot / 2), dot, dot);
+        x += dot + gap;
+      }
+      ctx.font = font;
+      ctx.fillStyle = color;
+      ctx.fillText(text, x, y);
+    };
+    line(shown, nameFont, '#3a2418', top + height * (small ? 0.53 : 0.31), nameWidth, small);
+    if (!small) line(status, statusFont, working ? '#2f4e25' : '#6b4a2e', top + height * 0.72, statusWidth, true);
   }
 
   /** The sign hangs below the doors, so it covers neither the light nor the team signs beside it. */

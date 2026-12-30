@@ -116,7 +116,18 @@ export interface HangoutDef {
   wander: number;
 }
 
+/** What the one room of a linked floor has on top of an ordinary map. Never comes from world.json. */
+export interface LinkedRoom {
+  /** The plaque on the back wall. */
+  sign: { title: string; subtitle: string };
+  /** Left edge and foot of the elevator doors, in tiles. */
+  elevator: { x: number; foot: number };
+  /** Where the player steps in, next to the desks. */
+  arrival: Vec2;
+}
+
 export interface MapDef {
+  linked?: LinkedRoom;
   id: string;
   name: string;
   width: number;

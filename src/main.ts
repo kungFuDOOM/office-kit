@@ -129,14 +129,15 @@ async function boot(): Promise<void> {
       },
       bar: (text) => ui.setFloor(text),
       toast: (text) => ui.toast(text),
+      narrow: () => window.innerWidth < window.innerHeight,
     });
     floors = building;
     ui.setupLinks({
       client,
       current: () => building.current,
-      go: async (ref, number) => {
+      go: async (ref, number, label) => {
         building.game.closeLinks();
-        if (ref) await building.go(ref, number);
+        if (ref) await building.go(ref, number, label);
         else building.home();
       },
       close: () => building.game.closeLinks(),

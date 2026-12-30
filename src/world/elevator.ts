@@ -10,11 +10,13 @@ export const ELEVATOR = { x: 16.75, width: 1.25, foot: 3 } as const;
 /** Where somebody stands who has just stepped out. */
 export const ELEVATOR_SPOT = { x: 17, y: 3 } as const;
 
-/** Null for a map without that stretch of wall. */
+/** Null for a map without that stretch of wall. A linked floor says itself where its doors are. */
 export function elevatorObject(map: MapDef, tiles: Record<string, TileDef>): ObjectDef | null {
+  const named = (x: number): ObjectDef => ({
+    id: ELEVATOR_ID, name: 'Elevator', text: 'The elevator to other floors.', x: x + ELEVATOR.width / 2 - 0.5, y: 2.5,
+  });
+  if (map.linked) return named(map.linked.elevator.x);
   const solid = (x: number, y: number): boolean => tiles[map.legend[map.ground[y]?.[x] ?? ''] ?? '']?.solid === true;
   const fits = map.id === 'lobby' && map.width === 31 && solid(16, 2) && solid(17, 2) && !solid(17, 3);
-  return fits
-    ? { id: ELEVATOR_ID, name: 'Elevator', text: 'The elevator to other floors.', x: ELEVATOR.x + ELEVATOR.width / 2 - 0.5, y: 2.5 }
-    : null;
+  return fits ? named(ELEVATOR.x) : null;
 }
