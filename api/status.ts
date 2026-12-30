@@ -3,6 +3,7 @@ import { database } from './_lib/db.js';
 import { badRequest, guard, json, readBody } from './_lib/http.js';
 import { recordDone, recordTask } from './_lib/history.js';
 import { isBotId } from './_lib/roster.js';
+import { withSchema } from './_lib/schema.js';
 import { stripSecrets } from './_lib/secrets.js';
 import {
   BOOST_MINUTES,
@@ -30,7 +31,7 @@ export function GET(request: Request): Promise<Response> {
     const sql = database();
     if (!sql) return json({ mode: 'demo', ...ABOUT, bots: officeStatus([]) });
     const owner = isOwner(request);
-    const rows = await sql`
+    const rows = await withSchema(sql, () => sql`
       SELECT bot_id, status, task_summary, swarm_level, updated_at, task_id, boosted_at FROM bot_status
       LEFT JOIN (
         SELECT bot_id, MAX(id) AS task_id FROM whip_events
@@ -41,7 +42,7 @@ export function GET(request: Request): Promise<Response> {
         SELECT bot_id, MAX(created_at) AS boosted_at FROM whip_events
         WHERE action <> ${TASK_ACTION} AND created_at > NOW() - make_interval(mins => ${BOOST_MINUTES}::int)
         GROUP BY bot_id
-      ) AS boosts USING (bot_id)`;
+      ) AS boosts USING (bot_id)`);
     const bots = officeStatus(rows as BotRow[]);
     if (!owner) {
       for (const bot of Object.values(bots)) bot.task_summary = null;
@@ -82,7 +83,7 @@ export function POST(request: Request): Promise<Response> {
     const task = newTask ? null : typeof summary === 'string' ? cleanSummary(stripSecrets(summary)) : null;
     const level = typeof swarm === 'number' ? swarm : 0;
     const at = seenAt?.toISOString() ?? null;
-    const rows = await sql`
+    const rows = await withSchema(sql, () => sql`
       WITH saved AS (
         INSERT INTO bot_status (bot_id, status, task_summary, swarm_level, updated_at)
         VALUES (${id}, ${status}, ${task}, ${level}, COALESCE(${at}::timestamptz, NOW()))
@@ -105,7 +106,7 @@ export function POST(request: Request): Promise<Response> {
       SELECT saved.*, COALESCE(
         (SELECT created_at FROM marked),
         (SELECT MAX(created_at) FROM whip_events WHERE bot_id = ${id} AND action <> ${TASK_ACTION})
-      ) AS boosted_at FROM saved`;
+      ) AS boosted_at FROM saved`);
     // No row back means there was a newer check-in already, and that one stays.
     const applied = rows.length > 0;
     const [row] = applied
@@ -144,13 +145,13 @@ async function finishJob(id: string, { done, done_at: time, ...rest }: Record<st
   if (!at) return badRequest('done_at has to be an ISO 8601 time with a time zone, not in the future.');
   const sql = database();
   if (!sql) return json({ error: 'database_not_configured' }, 503);
-  const rows = await sql`
+  const rows = await withSchema(sql, () => sql`
     UPDATE bot_status SET swarm_level = 0
     WHERE bot_id = ${id} AND swarm_level > 0 AND NOT EXISTS (
       SELECT 1 FROM whip_events
       WHERE bot_id = ${id} AND action <> ${TASK_ACTION} AND created_at > ${at.toISOString()}::timestamptz
     )
-    RETURNING bot_id`;
+    RETURNING bot_id`);
   try {
     await recordDone(sql, id, { at });
   } catch {

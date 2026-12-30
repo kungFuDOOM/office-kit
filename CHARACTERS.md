@@ -10,7 +10,10 @@ characters, not ones from games, films or shows.
 ## What you need
 
 - The repo, with `npm ci` done
-- Python 3.10 or newer with Pillow and NumPy: `python3 -m pip install pillow numpy`
+- Python 3.10 or newer with Pillow and NumPy: `python3 -m pip install pillow numpy`. If pip refuses with
+  "externally-managed-environment", use a virtual environment outside the repo:
+  `python3 -m venv ~/office-art-venv && ~/office-art-venv/bin/pip install pillow numpy`, then run
+  `~/office-art-venv/bin/python` in place of `python3` below
 - Any tool that makes images (see below)
 
 ## 1. Pick the look
@@ -56,7 +59,7 @@ Background: solid #FF00FF bright magenta everywhere.
 No floor, no shadows, no gradients, no text, no labels, no numbers, no grid lines, no borders, no watermark.
 ```
 
-A 4:3 image (for example 1024x768) works too, as long as the sprites stay in their 6 by 4 layout.
+The exact pixel size does not matter. A 4:3 image (for example 1024x768) works too, as long as the sprites stay in their 6 by 4 layout.
 
 ## 3. Generate the portrait (optional)
 
@@ -83,6 +86,15 @@ No frame, no text, no shadows, no gradients, no watermark.
 The importer only cares about the picture, so use what you have: Antigravity (`agy`), Gemini or Imagen, ChatGPT or
 GPT Image, Flux, PixelLab, or hand pixeling in Aseprite. Results vary between tools and between runs, so expect to
 try a few times and to look at each result before importing it.
+
+A bot can ask Antigravity in print mode to make the image and save it: put the whole prompt into `agy -p "..."` and
+end it with the file to write, for example `Save the image to /home/me/art/botanist_sheet.png` (use a full path
+outside the repo). Check that the file is there and open it. For the portrait, name the sheet's path in the prompt as
+the reference. In one test with the prompts above, agy gave a 1248x832 sheet and a 1024x1024 portrait, and both
+imported well on the first try.
+
+The background does not have to be exactly #FF00FF. A near magenta such as RGB (255, 2, 253) is fine. Ask again only
+if the importer refuses it, or if the result has a colored fringe.
 
 If the background or the layout comes out wrong:
 
@@ -127,7 +139,8 @@ Leave out `--portrait` to cut the bust from the sheet. The command:
 
 - reads the art back onto its pixel grid and removes the magenta, its fringe, specks and corner watermarks
 - puts the feet on the same line in every frame and centres the figure, so walking does not jitter
-- makes the second idle frame itself, with a 1px breathing bob (your column 2 is not used with magenta input)
+- makes the second idle frame itself, with a 1px breathing bob (the second column of your sheet is not used with
+  magenta input)
 - limits the palette and strips the PNG metadata
 - with `--register`, adds or updates the sprite in `public/assets/world.json` and lists a new id in
   `src/config/custom-sprites.json`

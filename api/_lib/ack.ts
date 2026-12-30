@@ -1,6 +1,7 @@
 import { isBot, unauthorized } from './auth.js';
 import { database } from './db.js';
 import { badRequest, guard, json, readBody } from './http.js';
+import { withSchema } from './schema.js';
 
 const MAX_IDS = 100;
 
@@ -17,10 +18,10 @@ export function acknowledge(request: Request): Promise<Response> {
     }
     const sql = database();
     if (!sql) return json({ ok: true, mode: 'demo', acknowledged: [] });
-    const rows = await sql`
+    const rows = await withSchema(sql, () => sql`
       UPDATE whip_events SET handled_at = NOW()
       WHERE id = ANY(${ids}::bigint[]) AND handled_at IS NULL
-      RETURNING id`;
+      RETURNING id`);
     return json({ ok: true, acknowledged: rows.map((row) => Number(row.id)).sort((a, b) => a - b) });
   });
 }

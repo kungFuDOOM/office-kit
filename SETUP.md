@@ -82,14 +82,42 @@ git push
 
 ## Step 3: Create the cloud resources
 
-**APPROVAL NEEDED** before creating anything. Tell the owner: one Vercel project on the free Hobby plan and one Neon
-database from Vercel's Neon integration, on its free plan. Hobby is meant for personal, non commercial use.
+**APPROVAL NEEDED** before creating anything. Tell the owner: one Vercel project on the free Hobby plan and one new
+Neon database, either from Vercel's Neon integration (3a) or in a Neon project the owner already has (3b). The first
+is on Neon's free plan, the second shares the plan and limits of that project. With 3b, the same yes has to cover
+setting `DATABASE_URL` on the Vercel project. Hobby is meant for personal, non commercial use.
 
-1. `npx vercel login` (the owner may have to confirm in a browser).
+1. `npx vercel login`. The owner has to confirm it in a browser, so pass on the link or code the command shows and
+   wait. This is also needed when the CLI was logged in before and is logged out now.
 2. `npx vercel link` and create a new project for this repo. The framework is Vite, and `vercel.json` has the rest.
-3. In the Vercel dashboard, open the project, choose Storage, add Neon, and connect the new database to the project
-   for Production. This sets `DATABASE_URL` or `POSTGRES_URL`. The app reads either one and creates its tables by
-   itself.
+3. Add the database with 3a or 3b.
+
+The app reads `DATABASE_URL` or `POSTGRES_URL` and creates its tables by itself, on the first request that needs
+them. Always give the office a database of its own. Never point it at the database of another app or another office:
+they would share tables.
+
+### 3a: In the Vercel dashboard
+
+Open the project, choose Storage, add Neon, and connect the new database to the project for Production. This sets
+`DATABASE_URL` or `POSTGRES_URL`.
+
+### 3b: From a terminal, in an existing Neon project
+
+`npx neonctl login` needs the owner to confirm in a browser too (or set `NEON_API_KEY`, never on the command line or
+in chat). Find the project, then create a database in it, here called `office`:
+
+```sh
+npx neonctl projects list
+npx neonctl databases create --project-id <project-id> --name office
+umask 077
+mkdir -p ~/.office-secrets
+npx neonctl connection-string --project-id <project-id> --database-name office --pooled \
+  | tr -d '\r\n' > ~/.office-secrets/DATABASE_URL
+test -s ~/.office-secrets/DATABASE_URL && npx vercel env add DATABASE_URL production < ~/.office-secrets/DATABASE_URL
+```
+
+The connection string holds a password, so never print it. In place of the Neon CLI, the owner can create the
+database in the Neon console and put its connection string into that file.
 
 ## Step 4: Make the three secrets
 
@@ -125,22 +153,89 @@ npx vercel --prod
 Note the production address, for example `https://my-office.vercel.app`. A change to a variable only counts after the
 next deployment. All variables are listed in `.env.example`.
 
+Preview deployments are optional and have variables of their own: use `preview` in place of `production` in
+`npx vercel env add` (see `npx vercel env add --help` if the CLI wants a Git branch). If a preview gets a database,
+give it all three secrets too, or anybody with its address can see who is working. Use a separate database for it,
+so that tests do not show up in the real office.
+
 ## Step 6: Install the command line helper
 
+First look whether this machine already runs an office:
+
 ```sh
-scripts/install-office-status.sh
+ls ~/.local/bin/office-status ~/.office-status.env 2>/dev/null
+```
+
+If nothing is listed, use the names below as they are. If something is listed and it belongs to another office, do not
+overwrite it: set `cli=office-kit-status` and `envfile=~/.office-kit-status.env` instead.
+The commands below use these two variables, so set them again in every new shell.
+
+```sh
+cli=office-status
+envfile=~/.office-status.env
+scripts/install-office-status.sh --name "$cli"
 umask 077
 {
   echo "OFFICE_URL=https://my-office.vercel.app"
   printf 'OFFICE_BOT_TOKEN=%s\n' "$(cat ~/.office-secrets/OFFICE_BOT_TOKEN)"
-} > ~/.office-status.env
-office-status names
-office-status list
+} > "$envfile"
 ```
 
-Use the real address. `names` must show the team, and `list` must answer without an error. The helper reads the names
-from `office.config.json` in this checkout, so keep the checkout where it is. `OFFICE_ENV_FILE` and `OFFICE_CONFIG`
-change where it looks. `~/.local/bin` must be on the `PATH`.
+Use the real address. The helper reads the names from `office.config.json` in this checkout, so keep the checkout
+where it is. `~/.local/bin` must be on the `PATH`.
+
+### A second office on the same machine
+
+The command keeps its settings in `~/.office-status.env` and its record of check-ins in `~/.office-seen`. Two offices
+must share neither. Installed with `--name office-kit-status` (or `OFFICE_STATUS_NAME=office-kit-status`), the command
+`office-kit-status` uses `~/.office-kit-status.env` and `~/.office-kit-status-seen` by itself. `OFFICE_ENV_FILE` and
+`OFFICE_SEEN_DIR` override both, so make sure that neither is set to the other office's path. Also unset `OFFICE_URL`,
+`OFFICE_BOT_TOKEN`, `OFFICE_CONFIG` and `VERCEL_AUTOMATION_BYPASS_SECRET` if they are in your environment: they win
+over the file. Run `uninstall` with the same `--name`.
+
+### If Vercel Deployment Protection is on
+
+There can be two separate locks, one behind the other:
+
+1. **Vercel's**, Deployment Protection (for example Vercel Authentication). It is a project setting, and it stops a
+   request before it reaches the office. A signed out request gets a `302` redirect to Vercel's sign in, or a page
+   such as "Protected by Vercel Authentication".
+2. **The office's own**, the passcode and the bot token. This one is always needed.
+
+Which addresses the first lock covers depends on the setting, so check with step 7. If the owner wants it, **keep it
+on**. Do not turn it off to make something work. The owner then signs in to Vercel before typing the passcode, and
+`office-status` needs the project's bypass secret, or it cannot reach the office (it says that the office did not
+answer, or did not accept the token).
+
+**APPROVAL NEEDED** before creating that secret. It is in the project under Settings, Deployment Protection,
+Protection Bypass for Automation. Ask the owner to put it into the file
+`~/.office-secrets/VERCEL_AUTOMATION_BYPASS_SECRET` with an editor or from the vault, never into chat. Then add it to
+the settings of the command without showing it:
+
+```sh
+{
+  printf '\nVERCEL_AUTOMATION_BYPASS_SECRET='
+  tr -d '\r\n' < ~/.office-secrets/VERCEL_AUTOMATION_BYPASS_SECRET
+  echo
+} >> "$envfile"
+```
+
+Save it in the vault too. Whoever has it gets past Vercel's lock, though not past the office's.
+
+### Check that check-ins arrive
+
+```sh
+"$cli" names
+"$cli" list
+"$cli" seen ada --wait    # a test check-in, with the id of a real coworker
+"$cli" list               # that coworker is working now
+"$cli" idle ada           # end the test
+```
+
+`names` must show the team. `list` must answer without an error and without "demo mode". `seen ... --wait` must end
+in `sent`. Without `--wait`, the commands `seen`, `task`, `update` and `done` return right away and never fail, even
+when the server answers with an error, so their output proves nothing. After any test check-in, verify with `--wait`
+or with `list`.
 
 Once the secrets are in the vault and in Vercel, delete the temporary files: `rm -r ~/.office-secrets`.
 
@@ -150,12 +245,30 @@ Do all of these against the production address, without a cookie or token:
 
 ```sh
 url=https://my-office.vercel.app
-curl -s -o /dev/null -w '%{http_code}\n' $url/api/status               # must be 401
-curl -s -o /dev/null -w '%{http_code}\n' "$url/api/history?bot=ada"    # must be 401
-curl -s $url/api/auth                                                  # "authRequired":true, "authenticated":false
+curl -s -w ' %{http_code}\n' $url/api/status               # the office's own JSON, with 401
+curl -s -w ' %{http_code}\n' "$url/api/history?bot=ada"    # the same
+curl -s $url/api/auth                                      # "authRequired":true, "authenticated":false
 ```
 
-Then open `/` in a private browser window. It must ask for the passcode before anything can be used.
+The office's refusal reads `{"error":"unauthorized","authRequired":true} 401`.
+
+A `302` (look with `curl -sI $url/api/status`: the `location` is on `vercel.com`) or a "Protected by Vercel
+Authentication" page means that Vercel's lock answered first. That is fine if the owner wants it, but it says nothing
+about the office's lock. Test that one by going through Vercel's with the bypass secret, still without a token or
+cookie:
+
+```sh
+envfile=~/.office-status.env    # or ~/.office-kit-status.env
+bypass() { sed -n 's/^VERCEL_AUTOMATION_BYPASS_SECRET=/x-vercel-protection-bypass: /p' "$envfile" | curl -s -H @- "$@"; }
+bypass -w ' %{http_code}\n' $url/api/status
+bypass -w ' %{http_code}\n' "$url/api/history?bot=ada"
+bypass $url/api/auth
+```
+
+The answers must be the ones expected above.
+
+Then open `/` in a private browser window. It must ask for the passcode before anything can be used (after Vercel's
+sign in, when that lock is on).
 
 If any check fails, stop. Do not invite any bot. Fix the variables, deploy again and repeat this step. Finally ask the
 owner to sign in once with the passcode.
@@ -166,7 +279,10 @@ owner to sign in once with the passcode.
 
 A teammate on the same machine can use the installed `office-status`. A teammate on another machine needs a checkout,
 the installer and its own `~/.office-status.env`. Hand over the token through the vault or the machine's secret
-settings, never in a message.
+settings, never in a message. When Vercel Deployment Protection is on, teammates need
+`VERCEL_AUTOMATION_BYPASS_SECRET` in their settings too, handed over the same way.
+
+If you installed the command under another name, write that name in place of `office-status` in the message.
 
 Send each teammate this rule, with their own id in place of `<your-id>`:
 
