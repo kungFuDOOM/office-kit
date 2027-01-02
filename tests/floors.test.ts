@@ -23,6 +23,7 @@ const bot = (index: number, extra: Partial<FloorBot> = {}): FloorBot => ({
 });
 
 const layout = (extra: Partial<FloorLayout> = {}): FloorLayout => ({
+  office: 'guest:1',
   kind: 'guest',
   narrow: false,
   title: 'Floor 2: Pixel Lab',
@@ -130,7 +131,7 @@ describe('another office as a floor', () => {
   it('never borrows a local name or id', () => {
     const floor = floorWorld(emptyWorld, [bot(0, { id: STAFF_ORDER[0]!, name: 'Somebody Else' })], layout());
     const [npc] = Object.values(floor.maps).flatMap((map) => map.npcs);
-    expect(npc).toMatchObject({ id: floorId(0), name: 'Somebody Else' });
+    expect(npc).toMatchObject({ id: floorId('guest:1', STAFF_ORDER[0]!), office: 'guest:1', name: 'Somebody Else' });
     expect(STAFF_ORDER).not.toContain(npc!.id);
   });
 
@@ -145,7 +146,7 @@ describe('another office as a floor', () => {
     const team = [bot(0), bot(1, { status: 'idle' })];
     const floor = floorWorld(emptyWorld, team, layout());
     const t = openOffice({ remote: { officeName: 'Pixel Lab', shareLevel: 'status', laptop: () => ({}) as SharedLaptop } }, floor);
-    t.game.applyStatus('local', floorStatus(team));
+    t.game.applyStatus('local', floorStatus(team, 'guest:1'));
     t.game.start();
     const [first] = floor.maps[FLOOR_MAP]!.npcs;
     t.go(FLOOR_MAP, first!.x, first!.y + 2);
@@ -265,7 +266,7 @@ describe('a laptop of another office', () => {
     const loadActivity = vi.fn();
     const view = new LaptopView(root as unknown as HTMLElement, () => {}, loadActivity, loadHistory);
     view.open({
-      id: floorId(0),
+      id: floorId('link:1', 'remote-0'),
       name: 'Remote',
       role: 'Visitor',
       portrait: '',

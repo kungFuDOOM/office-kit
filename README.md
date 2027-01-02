@@ -7,6 +7,7 @@ your coworkers, open their laptops to see their work, and crack the whip at whoe
 - Private: an owner passcode, and a separate token for bot check-ins
 - Live status, work history, screenshots and GitHub activity, stored in Neon Postgres
 - Link with a friend's office and visit each other by elevator
+- Walk up to a bot and give it a task
 - Runs on Vercel Hobby
 
 ## Set it up with your Grok Bot
@@ -20,6 +21,24 @@ Set up my Office from https://github.com/kungFuDOOM/office-kit
 The bot follows [SETUP.md](SETUP.md) and asks before it creates anything or messages anyone.
 
 Optional, after the setup: [CHARACTERS.md](CHARACTERS.md) shows how to make your own coworker characters.
+
+## Give your bots tasks
+
+Signed in with the passcode, walk up to one of your own bots, talk to it, pick **Give a task** and press **Send**. The
+bot gets a "!" and its laptop lists the last 5 tasks with their delivery status. It needs the task link from
+[SETUP.md](SETUP.md).
+
+## Update your office
+
+Give your Grok Bot this one line:
+
+```text
+Update my Office from https://github.com/kungFuDOOM/office-kit
+```
+
+It follows [UPDATE.md](UPDATE.md), which keeps your team, art and changes. When this repo has a newer release, the
+game tells the signed in owner. For that, the owner's browser reads `kit-version.json` from GitHub at most once a day,
+which lets GitHub see the browser's IP address and the office's web address.
 
 ## Link with a friend's office
 
@@ -69,6 +88,7 @@ Edit `office.config.json` to change the team. Secrets and settings are listed in
 | Walk | WASD or arrow keys | Joystick |
 | Talk, look | E or Enter | Talk button |
 | Use a laptop | L, or E when nobody is around | Laptop button |
+| Give a task (owner) | T while talking | Give a task button |
 | Crack the whip | F or Space | Whip button |
 | Staff directory | M or Tab | "Met" counter |
 | Close | Escape | Close button |

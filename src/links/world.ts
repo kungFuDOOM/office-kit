@@ -9,8 +9,11 @@ import { PLAYER_ID, type LinkedRoom, type MapDef, type NpcDef, type PropPlacemen
 import { ELEVATOR } from '../world/elevator';
 import type { FloorBot } from './types';
 
-/** No configured coworker can have an id like this, so a visitor never borrows the name or work of a local one. */
-export const floorId = (index: number): string => `~${index}`;
+/** Which other office a floor shows: `guest:<inviteId>` or `link:<linkId>`. */
+export const floorOffice = (kind: 'guest' | 'visit', id: number): string => `${kind === 'guest' ? 'guest' : 'link'}:${id}`;
+
+/** No configured coworker can have an id with a colon, so a visitor never borrows the name or work of a local one. */
+export const floorId = (office: string, botId: string): string => `${office}:${botId}`;
 
 /** Their own sprite when this office has it, otherwise one of the first six workers. */
 export function floorSprite(world: WorldData, sprite: string, index: number): string {
@@ -20,6 +23,8 @@ export function floorSprite(world: WorldData, sprite: string, index: number): st
 export const FLOOR_MAP = 'floor';
 
 export interface FloorLayout {
+  /** Whose coworkers these are, see floorOffice. */
+  office: string;
   /** A guest floor in this office, or a visit to theirs. Each has its own colors. */
   kind: 'guest' | 'visit';
   /** A screen taller than wide, which gets fewer desks side by side. */
@@ -180,9 +185,11 @@ export function floorWorld(empty: WorldData, bots: readonly FloorBot[], layout: 
   if (owner) characters[PLAYER_ID] = owner;
   const npcs = bots.map((bot, i): NpcDef => {
     const art = empty.characters[floorSprite(empty, bot.sprite, i)];
-    if (art) characters[floorId(i)] = art;
+    const id = floorId(layout.office, bot.id);
+    if (art) characters[id] = art;
     return {
-      id: floorId(i),
+      id,
+      office: layout.office,
       name: bot.name,
       role: bot.role,
       // A last row that is not full moves to the middle.
@@ -197,10 +204,10 @@ export function floorWorld(empty: WorldData, bots: readonly FloorBot[], layout: 
   return { ...empty, startMap: FLOOR_MAP, characters, maps: { [FLOOR_MAP]: floorRoom(npcs, cols, x0, { ...layout, squat }) } };
 }
 
-export function floorStatus(bots: readonly FloorBot[]): LiveBots {
+export function floorStatus(bots: readonly FloorBot[], office: string): LiveBots {
   return new Map(
-    bots.map((bot, i): [string, BotLive] => [
-      floorId(i),
+    bots.map((bot): [string, BotLive] => [
+      floorId(office, bot.id),
       { status: bot.status, task: bot.task_summary ?? null, swarm: bot.swarm_level },
     ]),
   );

@@ -143,6 +143,17 @@ async function createTables(sql: Sql): Promise<void> {
       bytes bytea NOT NULL,
       PRIMARY KEY (invite_id, shot_id)
     )`;
+  await sql`
+    CREATE TABLE IF NOT EXISTS owner_tasks (
+      id bigserial PRIMARY KEY,
+      bot_id text NOT NULL,
+      task text NOT NULL,
+      created_at timestamptz NOT NULL DEFAULT now(),
+      delivery_status text NOT NULL DEFAULT 'pending' CHECK (delivery_status IN ('pending', 'delivered', 'failed')),
+      response_status integer,
+      delivered_at timestamptz
+    )`;
+  await sql`CREATE INDEX IF NOT EXISTS owner_tasks_created ON owner_tasks (created_at)`;
   await sql`CREATE INDEX IF NOT EXISTS work_tasks_bot_started ON work_tasks (bot_id, started_at DESC)`;
   await sql`CREATE INDEX IF NOT EXISTS work_shots_created ON work_shots (created_at)`;
 }

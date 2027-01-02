@@ -617,6 +617,110 @@ kbd {
   }
 }
 
+.dlg-task {
+  display: inline-flex;
+  flex: none;
+  align-self: flex-end;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* The choice must not squeeze out the words on a small screen. */
+.dialogue:has(.dlg-task:not([hidden])) {
+  max-height: 62vh;
+  max-height: 62dvh;
+}
+
+/* Task box */
+
+.task-box {
+  position: absolute;
+  inset: 0;
+  /* Above the toasts, so none of them can cover it. */
+  z-index: 11;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+  padding: calc(var(--safe-top) + var(--gap)) calc(var(--safe-right) + var(--gap))
+    calc(var(--safe-bottom) + var(--gap)) calc(var(--safe-left) + var(--gap));
+  background: rgba(30, 16, 8, 0.6);
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.task-window {
+  width: 100%;
+  max-width: 520px;
+  max-height: 100%;
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+
+.task-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px 14px;
+}
+
+.task-inner h2 {
+  margin: 0;
+  font: 700 20px/1.25 var(--head-font);
+}
+
+/* Safari zooms in on anything below 16px. */
+.task-input {
+  width: 100%;
+  min-height: 64px;
+  padding: 8px 12px;
+  border: 3px solid var(--wood-dark);
+  border-radius: 0;
+  background: #fffdf5;
+  color: var(--ink);
+  font: 16px/1.4 var(--body-font);
+  resize: none;
+  -webkit-touch-callout: default;
+  -webkit-user-select: text;
+  user-select: text;
+  touch-action: pan-y;
+}
+
+.task-input:focus {
+  outline: 3px solid var(--gold);
+  outline-offset: 1px;
+}
+
+.task-error {
+  margin: 0;
+  color: var(--red);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.task-error:empty {
+  display: none;
+}
+
+.task-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-bottom: 4px;
+}
+
+.given-task {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-height: 460px) {
+  .task-input {
+    height: 72px;
+  }
+}
+
 /* Laptop */
 
 .laptop {
@@ -2188,6 +2292,113 @@ button.history-open:focus-visible,
 
   .banner {
     transform: translateX(-50%);
+  }
+}
+
+/* The owner's note about a newer release: under the Floors button, across from the count of woken slackers. */
+.update-note {
+  position: absolute;
+  top: calc(var(--safe-top) + var(--gap) + 54px);
+  left: calc(var(--safe-left) + var(--gap));
+  z-index: 3;
+  display: none;
+  align-items: flex-start;
+  gap: 4px;
+  width: min(270px, calc(100% - 180px - var(--safe-left) - var(--safe-right)));
+  min-width: 190px;
+  padding: 6px 2px 6px 10px;
+  border: 3px solid var(--wood-dark);
+  background: var(--paper);
+  box-shadow: 0 4px 0 var(--shadow);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  pointer-events: auto;
+}
+
+.is-playing .update-note {
+  display: flex;
+}
+
+.update-note span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.update-close {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-top: -6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 700 22px/1 var(--head-font);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.update-close:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: -6px;
+}
+
+/*
+ * It steps aside for whatever is said at the top of the screen, for a conversation, and on the floor of another
+ * office, which has a header and a sign of its own.
+ */
+#ui.is-talking .update-note,
+#ui.is-visiting .update-note,
+#ui:has(.banner.is-on) .update-note,
+#ui:has(.toast.is-on:not(.has-tag)) .update-note {
+  visibility: hidden;
+}
+
+/* Below the hint to rotate, which takes the same corner on an upright phone. */
+@media (max-width: 560px) and (orientation: portrait) and (pointer: coarse) {
+  .is-playing .update-note {
+    top: calc(var(--safe-top) + var(--gap) + 112px);
+    width: min(340px, calc(100% - 2 * var(--gap)));
+  }
+}
+
+/* On a short wide screen the middle of the top is where the coworker stands. */
+@media (max-height: 460px) and (orientation: landscape) {
+  .toast.is-aside {
+    top: calc(var(--safe-top) + var(--gap));
+    left: calc(var(--safe-left) + var(--gap));
+    transform: translateY(-8px);
+  }
+
+  .toast.is-aside.is-on {
+    transform: none;
+  }
+
+  /* Beside the Floors button, clear of the joystick. */
+  .is-playing .update-note {
+    top: calc(var(--safe-top) + var(--gap));
+    left: calc(var(--safe-left) + var(--gap) + 104px);
+    width: 250px;
+  }
+}
+
+/* The choice sits on a row of its own below the words, wide enough for a thumb. */
+@media (max-width: 560px) {
+  .dlg-task {
+    grid-column: 1 / -1;
+    margin: 8px 0 4px;
+  }
+}
+
+/* Very narrow phones give the portrait's room to the words when there is also a choice. */
+@media (max-width: 359px) {
+  .dialogue:has(.dlg-task:not([hidden])) .avatar {
+    display: none;
+  }
+
+  .dialogue:has(.dlg-task:not([hidden])) :is(.dlg-head, .dlg-job) {
+    grid-column: 1 / -1;
   }
 }
 

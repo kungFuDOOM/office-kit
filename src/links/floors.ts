@@ -3,7 +3,7 @@ import type { Game, RemoteFloor } from '../game';
 import type { WorldData } from '../types';
 import { floorQuery, type FloorRef, type FloorView, type LinksClient } from './client';
 import { ACCESS_NAMES, SHARE_NAMES } from './types';
-import { FLOOR_MAP, floorId, floorStatus, floorWorld, rosterKey, type FloorLayout } from './world';
+import { FLOOR_MAP, floorId, floorOffice, floorStatus, floorWorld, rosterKey, type FloorLayout } from './world';
 
 export const FLOOR_POLL_MS = 5000;
 
@@ -132,7 +132,7 @@ export class Floors {
       view.officeName === old.officeName;
     visit.view = view;
     if (same) {
-      visit.game.applyStatus('local', floorStatus(view.bots));
+      visit.game.applyStatus('local', floorStatus(view.bots, floorOffice(visit.ref.kind, visit.ref.id)));
     } else {
       const { player } = visit.game.getState();
       visit.game.suspend();
@@ -149,14 +149,14 @@ export class Floors {
   }
 
   private build(ref: FloorRef, view: FloorView, number: number | null, label: string, narrow: boolean, squat: boolean) {
-    const world = floorWorld(this.deps.empty, view.bots, { kind: ref.kind, narrow, squat, ...floorSign(view, ref, number, label) });
-    const botAt = (id: string) => view.bots.findIndex((_, i) => floorId(i) === id);
+    const office = floorOffice(ref.kind, ref.id);
+    const world = floorWorld(this.deps.empty, view.bots, { office, kind: ref.kind, narrow, squat, ...floorSign(view, ref, number, label) });
     this.deps.show(world);
     const game = this.deps.makeGame(world, {
       officeName: view.officeName,
       shareLevel: view.shareLevel,
       laptop: (id) => {
-        const bot = view.bots[botAt(id)];
+        const bot = view.bots.find((candidate) => floorId(office, candidate.id) === id);
         return {
           officeName: view.officeName,
           level: view.shareLevel,
@@ -165,7 +165,7 @@ export class Floors {
         };
       },
     });
-    game.applyStatus('local', floorStatus(view.bots));
+    game.applyStatus('local', floorStatus(view.bots, office));
     return { game, arrival: world.maps[FLOOR_MAP]!.linked!.arrival };
   }
 

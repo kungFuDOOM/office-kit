@@ -35,3 +35,45 @@ export async function sendWebhook(event: WhipEvent): Promise<boolean> {
     return false;
   }
 }
+
+export interface TaskEvent {
+  type: 'office.task';
+  taskId: number;
+  /** Display name. */
+  bot: string;
+  botId: string;
+  task: string;
+  /** ISO timestamp. */
+  sentAt: string;
+}
+
+/** Stripe style. The time is part of what is signed, so the receiver can turn away old requests. */
+export const signTimed = (body: string, secret: string, time: number): string =>
+  `t=${time},v1=${createHmac('sha256', secret).update(`${time}.${body}`).digest('hex')}`;
+
+/** Unlike a whip, a task is never sent unsigned. */
+export const taskLinkReady = (): boolean =>
+  Boolean(process.env.OFFICE_TASK_WEBHOOK_URL && process.env.OFFICE_TASK_WEBHOOK_SECRET);
+
+/** The status is null when there was no answer at all. */
+export async function sendTaskWebhook(event: TaskEvent): Promise<{ delivered: boolean; status: number | null }> {
+  const url = process.env.OFFICE_TASK_WEBHOOK_URL;
+  const secret = process.env.OFFICE_TASK_WEBHOOK_SECRET;
+  if (!url || !secret) return { delivered: false, status: null };
+  const body = JSON.stringify(event);
+  try {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Office-Signature': signTimed(body, secret, Math.floor(Date.now() / 1000)),
+      },
+      body,
+      signal: AbortSignal.timeout(TIMEOUT),
+    });
+    return { delivered: response.ok, status: response.status };
+  } catch (error) {
+    console.warn('Task webhook failed:', error instanceof Error ? error.name : 'unknown error');
+    return { delivered: false, status: null };
+  }
+}

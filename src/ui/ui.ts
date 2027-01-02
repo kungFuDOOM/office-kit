@@ -7,6 +7,8 @@ import { LinksView, type LinksHandlers } from './links';
 import type { HistoryLoader } from '../laptop/history';
 import type { ActivityLoader } from '../laptop/load';
 import type { Rect } from '../render/bubble';
+import type { TaskListLoader } from '../live/ownerTasks';
+import { TaskBox } from './taskBox';
 
 /** What a coworker is really doing. Only there with live status. */
 export interface LiveNote {
@@ -46,6 +48,8 @@ export interface DialogueView {
   portrait?: string;
   color?: string;
   live?: LiveNote;
+  /** Only ever set for the owner, on one of the office's own coworkers. */
+  canGiveTask?: boolean;
 }
 
 export interface UICallbacks {
@@ -57,6 +61,10 @@ export interface UICallbacks {
   onCloseLaptop(): void;
   onToggleLinks?(): void;
   onHomeFloor?(): void;
+  onGiveTask?(): void;
+  onSendTask?(task: string): Promise<string | null>;
+  onCloseTask?(): void;
+  onDismissUpdate?(version: string): void;
 }
 
 /** Who the office belongs to, for the title screen. */
@@ -69,7 +77,7 @@ const CHARS_PER_SECOND = 70;
 const BANNER_MS = 2000;
 const TOAST_MS = 2600;
 /** Everything that can sit on top of the game while walking around, touch controls included. */
-const HUD = '.chip, .floors-button, .floor-bar, .output, .banner, .prompt, .toast, .rotate-hint, .stick, .whip, .talk, .laptop-button';
+const HUD = '.chip, .floors-button, .floor-bar, .output, .banner, .prompt, .toast, .rotate-hint, .update-note, .stick, .whip, .talk, .laptop-button';
 
 function keyHint(key: string, label: string): HTMLElement {
   const hint = el('span', 'key-hint');
@@ -132,7 +140,13 @@ export class GameUI {
   private readonly textRest = el('span', 'dlg-rest');
   private readonly spoken = el('div', 'sr-only');
 
+  private readonly taskButton: HTMLButtonElement;
+  private readonly updateNote = el('div', 'update-note');
+  private readonly updateText = el('span');
+  private updateVersion = '';
+
   private readonly directory: DirectoryView;
+  private readonly taskBox: TaskBox;
   private readonly laptop: LaptopView;
   private links: LinksView | null = null;
   private readonly floorsButton: HTMLButtonElement;
@@ -158,6 +172,7 @@ export class GameUI {
     loadActivity: ActivityLoader,
     loadHistory: HistoryLoader | null = null,
     office: OfficeInfo = { name: 'Office', coworkers: 1 },
+    loadTasks: TaskListLoader | null = null,
   ) {
     this.office = office;
     this.root = root;
@@ -181,6 +196,19 @@ export class GameUI {
     });
     this.floorBar.append(this.floorName, back);
     this.floorBar.hidden = true;
+    this.taskButton = button('btn dlg-task', 'Give a task', () => cb.onGiveTask?.());
+    this.taskButton.append(el('kbd', 'for-keys', 'T'));
+
+    const dismiss = button('update-close', '\u00d7', () => {
+      dismiss.blur();
+      cb.onDismissUpdate?.(this.updateVersion);
+      this.setUpdate(null);
+    });
+    dismiss.setAttribute('aria-label', 'Dismiss the update note');
+    this.updateNote.append(this.updateText, dismiss);
+    this.updateNote.setAttribute('role', 'status');
+    this.updateNote.hidden = true;
+
     this.fade.hidden = true;
     this.buildHud();
     this.buildDialogue();
@@ -189,7 +217,12 @@ export class GameUI {
       () => cb.onCloseDirectory(),
       () => cb.onResetProgress(),
     );
-    this.laptop = new LaptopView(root, () => cb.onCloseLaptop(), loadActivity, loadHistory);
+    this.laptop = new LaptopView(root, () => cb.onCloseLaptop(), loadActivity, loadHistory, loadTasks);
+    this.taskBox = new TaskBox(
+      root,
+      async (task) => (await cb.onSendTask?.(task)) ?? null,
+      () => cb.onCloseTask?.(),
+    );
     this.buildTitle();
     this.setProgress(0, 0);
     blockPageGestures();
@@ -332,6 +365,7 @@ export class GameUI {
     this.dlgLive.classList.toggle('is-working', view.live?.working === true);
     this.dlgJob.textContent = view.job ?? '';
     this.dlgJob.hidden = !view.job;
+    this.taskButton.hidden = view.canGiveTask !== true;
     this.spoken.textContent = `${view.name}: ${view.text}`;
 
     this.chars = Array.from(view.text);
@@ -366,6 +400,27 @@ export class GameUI {
     this.dialogue.hidden = true;
     this.spoken.textContent = '';
     this.root.classList.remove('is-talking');
+  }
+
+  openTaskBox(name: string): void {
+    this.taskBox.open(name);
+  }
+
+  blockTaskBox(note: string): void {
+    this.taskBox.block(note);
+  }
+
+  closeTaskBox(): void {
+    this.taskBox.close();
+  }
+
+  /** A note for the owner that the kit has a newer release. Null takes it away. */
+  setUpdate(version: string | null): void {
+    this.updateVersion = version ?? '';
+    this.updateNote.hidden = version === null;
+    this.updateText.textContent = version
+      ? `Office update available: ${version}. Tell your bot: Update my Office from kungFuDOOM/office-kit`
+      : '';
   }
 
   openDirectory(entries: DirectoryEntry[], rooms: DirectoryRoom[]): void {
@@ -408,11 +463,12 @@ export class GameUI {
     this.root.classList.toggle('is-visiting', text !== null);
   }
 
-  /** The tag is a small note below the message. */
-  toast(text: string, tag?: string, ms = TOAST_MS): void {
+  /** The tag is a small note below the message. An aside leaves the middle of a short screen clear. */
+  toast(text: string, tag?: string, ms = TOAST_MS, aside = false): void {
     window.clearTimeout(this.toastTimer);
     this.toastBox.textContent = text;
     this.toastBox.classList.toggle('has-tag', tag !== undefined);
+    this.toastBox.classList.toggle('is-aside', aside);
     if (tag !== undefined) this.toastBox.append(el('span', 'toast-tag', tag));
     this.toastBox.classList.add('is-on');
     this.toastTimer = window.setTimeout(() => this.toastBox.classList.remove('is-on'), ms);
@@ -498,6 +554,7 @@ export class GameUI {
       this.chip,
       this.floorBar,
       this.output,
+      this.updateNote,
       this.prompt,
       this.banner,
       this.toastBox,
@@ -522,7 +579,9 @@ export class GameUI {
     const body = el('div', 'dlg-body');
     body.append(head, this.dlgJob, this.dlgText);
     const inner = el('div', 'panel-inner dlg-inner');
-    inner.append(this.avatar.node, body);
+    inner.append(this.avatar.node, body, this.taskButton);
+    // A tap on the choice must not turn the page as well.
+    this.taskButton.addEventListener('click', (e) => e.stopPropagation());
     this.dialogue.append(inner);
     this.dialogue.addEventListener('click', () => this.cb.onDialogueAdvance());
 

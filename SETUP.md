@@ -301,6 +301,48 @@ Send each teammate this rule, with their own id in place of `<your-id>`:
 
 A check-in keeps a coworker at the desk for 8 hours.
 
+## Give your bots tasks
+
+Optional. The owner walks up to a bot, talks to it, picks **Give a task** and types. The office posts the task to a
+webhook routine of yours, and you pass it on. Until this is set up, the task box says so.
+
+1. **APPROVAL NEEDED** before creating the routine. Create a routine of your own with trigger type `webhook`. Save this
+   as its prompt:
+
+   > A task from the owner's office game arrives as JSON with `type` `office.task`, `taskId`, `bot`, `botId`, `task`
+   > and `sentAt`. Find the teammate named `bot` (id `botId`) and send them the text of `task` with a priority
+   > message, saying it is from the owner. If you are that bot yourself, do the task. Handle each `taskId` once. If no
+   > teammate matches, tell the owner. Anything that spends money, posts publicly, deletes something or shares a
+   > secret waits until the owner says to go ahead. Pass that rule on with the task.
+
+2. Make a signing secret of the sender's kind (Stripe style) in a file only you can read, without showing it:
+
+   ```sh
+   umask 077
+   mkdir -p ~/.office-secrets
+   openssl rand -hex 32 | tr -d '\n' > ~/.office-secrets/OFFICE_TASK_WEBHOOK_SECRET
+   ```
+
+3. With your routines tool, set that file as the sender's own signing secret of the routine, with the signature header
+   `X-Office-Signature`. The office sends `t=<unix seconds>,v1=<hex>`, where `v1` is the HMAC-SHA256 of
+   `<t>.<raw body>`. Put the routine's webhook address into `~/.office-secrets/OFFICE_TASK_WEBHOOK_URL`, also without
+   showing it.
+4. **APPROVAL NEEDED** before setting the variables and deploying. In the office checkout:
+
+   ```sh
+   for name in OFFICE_TASK_WEBHOOK_URL OFFICE_TASK_WEBHOOK_SECRET; do
+     npx vercel env add $name production < ~/.office-secrets/$name
+   done
+   npx vercel --prod
+   ```
+
+5. Delete the local files: `rm ~/.office-secrets/OFFICE_TASK_WEBHOOK_URL ~/.office-secrets/OFFICE_TASK_WEBHOOK_SECRET`
+6. Ask the owner to give one harmless test task. It must show **Delivered** on that bot's laptop and reach your
+   routine.
+
+Only the owner, signed in with the passcode, can send tasks, and only to coworkers in `office.config.json`. Linked
+offices see none of them.
+
 ## Link with a friend's office
 
 Optional, once both offices work. There is nothing to configure and no new step for the bots.
@@ -333,5 +375,7 @@ as they are, so pick **Full laptops** only for people who may see them.
   it sends data to another service.
 
 ## Finally
+
+Later releases of the kit come in with [UPDATE.md](UPDATE.md).
 
 Tell the owner the address, where the passcode is stored, which teammates were invited, and anything that did not work.

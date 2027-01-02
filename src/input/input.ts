@@ -1,7 +1,7 @@
 import type { Vec2 } from '../types';
 
 type Axis = 'left' | 'right' | 'up' | 'down';
-type Action = 'interact' | 'whip' | 'advance' | 'directory' | 'laptop' | 'cancel';
+type Action = 'interact' | 'whip' | 'advance' | 'directory' | 'laptop' | 'task' | 'cancel';
 
 const MOVE_KEYS: Readonly<Record<string, Axis>> = {
   ArrowLeft: 'left',
@@ -24,6 +24,7 @@ const ACTION_KEYS: Readonly<Record<string, readonly Action[]>> = {
   KeyM: ['directory'],
   Tab: ['directory'],
   KeyL: ['laptop'],
+  KeyT: ['task'],
   Escape: ['cancel'],
 };
 
@@ -108,6 +109,11 @@ export class Input {
 
   takeLaptop(): boolean {
     return this.queued.delete('laptop');
+  }
+
+  /** Picks "Give a task" in an open dialogue. */
+  takeTask(): boolean {
+    return this.queued.delete('task');
   }
 
   takeCancel(): boolean {

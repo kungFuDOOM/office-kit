@@ -9,8 +9,9 @@ import { LinksClient } from './links/client';
 import { Floors } from './links/floors';
 import { createHistoryLoader } from './laptop/history';
 import { createActivityLoader } from './laptop/load';
-import { checkAccess, LiveClient, unlock } from './live/client';
+import { checkAccess, checkOwner, LiveClient, unlock } from './live/client';
 import { demoStatus, parseStatusMode } from './live/demo';
+import { createTaskListLoader, sendOwnerTask } from './live/ownerTasks';
 import { TaskLedger } from './live/tasks';
 import { loadImages } from './render/assets';
 import { Renderer } from './render/renderer';
@@ -18,6 +19,7 @@ import { loadWhipArt } from './render/whipArt';
 import { Progress } from './state/progress';
 import { AuthGate } from './ui/authGate';
 import { GameUI } from './ui/ui';
+import { UpdateCheck } from './update/check';
 import { assetUrl, loadWorld } from './world/loader';
 import { staffWorld } from './world/staffing';
 import { listAssets } from './world/validate';
@@ -38,6 +40,8 @@ async function boot(): Promise<void> {
   /** The floor on screen, which is what every button acts on. */
   const active = (): Game | null => floors?.game ?? game;
   document.title = CONFIG.officeName;
+  const updates = new UpdateCheck({ search: window.location.search });
+  const loadTasks = createTaskListLoader();
   const ui = new GameUI(root, {
     onPlay: () => game?.start(),
     onDialogueAdvance: () => active()?.advanceDialogue(),
@@ -47,7 +51,11 @@ async function boot(): Promise<void> {
     onCloseLaptop: () => active()?.closeLaptop(),
     onToggleLinks: () => active()?.openLinks(),
     onHomeFloor: () => floors?.home(),
-  }, createActivityLoader(), createHistoryLoader(), { name: CONFIG.officeName, coworkers: CONFIG.coworkers.length });
+    onGiveTask: () => active()?.giveTask(),
+    onSendTask: async (task) => (await active()?.sendTask(task)) ?? null,
+    onCloseTask: () => active()?.closeTask(),
+    onDismissUpdate: (version) => updates.dismiss(version),
+  }, createActivityLoader(), createHistoryLoader(), { name: CONFIG.officeName, coworkers: CONFIG.coworkers.length }, loadTasks);
   ui.setLaptopArt({ frame: assetUrl(LAPTOP_FRAME), base: assetUrl(LAPTOP_BASE), icon: assetUrl(LAPTOP_ICON) });
 
   const gate = new AuthGate(root, unlock);
@@ -97,7 +105,12 @@ async function boot(): Promise<void> {
       onStatus: (bots, boosted) => running.applyStatus('live', bots, { boosted }),
       onLocked: () => {
         input.clear();
-        void gate.open().then(() => live.start());
+        running.setOwner(false);
+        ui.setUpdate(null);
+        void gate.open().then(() => {
+          live.start();
+          refreshOwner();
+        });
       },
     });
     const onElevator = (): void => ui.openLinks();
@@ -105,9 +118,21 @@ async function boot(): Promise<void> {
       world, renderer, ui, input, touch, progress: new Progress(), sound,
       tasks: new TaskLedger(),
       sendWhip: (botId) => live.whip(botId),
+      sendTask: sendOwnerTask,
+      loadTasks,
       onElevator,
     });
     game = running;
+    /** Tasks and the update note are for someone who showed the passcode, never for a visitor. */
+    const refreshOwner = (): void => {
+      if (!hasApi) return;
+      void checkOwner().then(async (owner) => {
+        if (owner === null) return;
+        running.setOwner(owner);
+        ui.setUpdate(owner ? await updates.available() : null);
+      });
+    };
+    refreshOwner();
     const client = new LinksClient();
     const lit = (on: boolean): void => {
       running.setElevatorLit(on);
@@ -155,6 +180,7 @@ async function boot(): Promise<void> {
       const catchUp = (): void => {
         live.setHidden(document.hidden);
         live.refresh();
+        refreshOwner();
       };
       document.addEventListener('visibilitychange', catchUp);
       window.addEventListener('focus', catchUp);

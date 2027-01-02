@@ -6,6 +6,7 @@ import * as feed from '../api/links/feed';
 import * as linkShot from '../api/links/shot';
 import * as shot from '../api/shot';
 import * as status from '../api/status';
+import * as tasks from '../api/tasks';
 import * as whip from '../api/whip';
 import * as ack from '../api/whip/ack';
 import { ensureSchema, resetSchemaCache } from '../api/_lib/schema';
@@ -50,6 +51,9 @@ beforeAll(() => {
   vi.stubEnv('OFFICE_BOT_TOKEN', TOKEN);
   vi.stubEnv('DATABASE_URL', 'postgresql://user:hidden@db.test/office');
   vi.stubEnv('OFFICE_WHIP_WEBHOOK_URL', '');
+  // Nothing listens there, so a task is stored and then marked failed.
+  vi.stubEnv('OFFICE_TASK_WEBHOOK_URL', 'http://127.0.0.1:9/tasks');
+  vi.stubEnv('OFFICE_TASK_WEBHOOK_SECRET', 'task-secret');
 });
 beforeEach(emptyDatabase);
 afterAll(async () => {
@@ -83,6 +87,22 @@ describe('a database without any tables', () => {
     const answer = await read(whip.POST(request('POST', '/api/whip', { bot_id: ID })));
     expect(answer).toMatchObject({ code: 200, body: { ok: true, mode: 'live', whip_id: 1 } });
     expect((await read(whip.GET(request('GET', '/api/whip')))).body.events).toHaveLength(1);
+  });
+
+  it('takes a task from the owner as the very first request', async () => {
+    const owner = await ownerCookie();
+    await emptyDatabase();
+    const sent = await read(tasks.POST(request('POST', '/api/tasks', { bot_id: ID, task: 'Fix the door' }, owner)));
+    expect(sent).toMatchObject({ code: 200, body: { ok: true, delivered: false } });
+    const shown = await read(tasks.GET(request('GET', `/api/tasks?bot_id=${ID}`, undefined, owner)));
+    expect(shown.body.tasks).toMatchObject([{ task: 'Fix the door', delivery_status: 'failed' }]);
+  });
+
+  it('lists the tasks as the very first request', async () => {
+    const owner = await ownerCookie();
+    await emptyDatabase();
+    const shown = await read(tasks.GET(request('GET', `/api/tasks?bot_id=${ID}`, undefined, owner)));
+    expect(shown).toMatchObject({ code: 200, body: { tasks: [] } });
   });
 
   it('lists whips', async () => {

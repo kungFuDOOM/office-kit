@@ -5,6 +5,7 @@ import { staffInfo } from './content/staff';
 import type { Input } from './input/input';
 import type { TouchControls } from './input/touch';
 import { pickHangout } from './live/breaks';
+import { NOT_SET_UP, type SendResult, type TaskListLoader } from './live/ownerTasks';
 import { MAX_SWARM, type BotLive, type LiveBots } from './live/status';
 import { TaskLedger } from './live/tasks';
 import { BURST_TIME, PUFF_TIME } from './render/liveFx';
@@ -36,6 +37,7 @@ import { beginTalk, createNpc, endTalk, updateNpc, type NpcContext, type NpcStat
 import { canReach, findWhipTarget, Whip, type WhipCandidate, type WhipPhase } from './sim/whip';
 import type { Progress } from './state/progress';
 import {
+  OWN_OFFICE,
   PLAYER_ID,
   tileCenter,
   type DoorDef,
@@ -66,6 +68,8 @@ const SPEECH_TIME = 2.6;
 const NEWS_MS = 5000;
 /** More names than this do not fit on a phone. */
 const NEWS_NAMES = 3;
+/** How long the "!" stays over someone who was just given a task. */
+const SENT_TIME = 4;
 /** Art pixels above the feet where the whip lands. */
 const HIT_HEIGHT = 24;
 /** Art pixels from the foot of a desk to the top of what stands on it. */
@@ -77,10 +81,12 @@ const SHOWCASE_EVERY = 3.5;
 const SLACK_KINDS: readonly SlackKind[] = ['doze', 'phone', 'shuffle'];
 const SLACK_OVERLAY: Readonly<Record<SlackKind, OverlayName>> = { doze: 'zzz', phone: 'phone', shuffle: 'slacking' };
 
-type Mode = 'title' | 'play' | 'leaving' | 'dialogue' | 'directory' | 'laptop' | 'links';
+type Mode = 'title' | 'play' | 'leaving' | 'dialogue' | 'directory' | 'laptop' | 'links' | 'task';
 
 /** A coworker's body, mood, and whatever they are blurting out. */
 interface Bot {
+  /** Whose coworker this is. It stays with them in every room. */
+  readonly office: string;
   npc: NpcState;
   activity: Activity;
   speech: { text: string; left: number } | null;
@@ -96,6 +102,8 @@ interface Bot {
   live: BotLive | null;
   /** Seconds of frantic typing left. */
   busy: number;
+  /** Seconds left of the "!" for a task the owner just gave. */
+  sent: number;
   /** A new task nobody has seen the reaction to yet. The id is null for a preview. */
   task: { id: number | null } | null;
   /** On the way to the desk because of a new task. */
@@ -164,6 +172,10 @@ export interface GameDeps {
   sound?: WhipSound;
   /** Passes a swarm boost on to the real coworker. Gives the new swarm level, or null when that did not work. */
   sendWhip?: (botId: string) => Promise<number | null>;
+  /** Hands the owner's task for one coworker to the server. */
+  sendTask?: (botId: string, task: string) => Promise<SendResult>;
+  /** The tasks given so far, which also tells whether tasks can be delivered. */
+  loadTasks?: TaskListLoader;
   /** For repeatable tests. */
   rng?: () => number;
   /** Which reactions to new tasks were shown already. Forgets with the page when left out. */
@@ -196,6 +208,8 @@ export interface GameState {
   laptop: { near: string | null; open: string | null };
   npcs: {
     id: string;
+    /** 'own', or which linked office. */
+    office: string;
     x: number;
     y: number;
     facing: Facing;
@@ -254,6 +268,11 @@ export class Game {
   private laptop: LaptopSpot | null = null;
   private openLaptopId: string | null = null;
   private conversation: Conversation | null = null;
+  /** Whether the player showed the owner passcode. The server checks again for itself. */
+  private owner = false;
+  /** Who the open task box is for, and a count that tells one box from the next. */
+  private taskFor: { bot: Bot; visit: number } | null = null;
+  private taskVisits = 0;
   private exit: DoorDef | null = null;
   private fade = 0;
   private squeeze = 0;
@@ -291,6 +310,7 @@ export class Game {
         reserved: [...map.npcs.flatMap(tilesAround), ...(map.hangouts ?? [])],
       };
       room.bots = map.npcs.map((def): Bot => ({
+        office: def.office ?? OWN_OFFICE,
         npc: createNpc(def, this.rng),
         activity: createActivity(def, slackHabits(def.id), this.rng),
         speech: null,
@@ -300,6 +320,7 @@ export class Game {
         spot: null,
         live: null,
         busy: 0,
+        sent: 0,
         task: null,
         errand: null,
       }));
@@ -407,6 +428,7 @@ export class Game {
     if (this.mode === 'dialogue') this.closeDialogue();
     this.closeDirectory();
     this.closeLaptop();
+    this.closeTask();
     this.closeLinks();
     this.clearEffects();
     this.setTarget(null);
@@ -451,6 +473,61 @@ export class Game {
     this.deps.touch.setVisible(true);
   }
 
+  setOwner(owner: boolean): void {
+    this.owner = owner;
+    if (!owner) this.closeTask();
+  }
+
+  /** Leaves the chat and opens the task box for the same coworker. */
+  giveTask(): void {
+    const { conversation, deps } = this;
+    if (this.mode !== 'dialogue' || !conversation?.view.canGiveTask) return;
+    const bot = this.room.bots.find((candidate) => candidate.npc.id === conversation.target.id);
+    if (!bot || !this.mayTask(bot)) return;
+    this.closeDialogue();
+    const visit = ++this.taskVisits;
+    this.taskFor = { bot, visit };
+    this.mode = 'task';
+    this.standStill();
+    deps.ui.setPrompt(null);
+    deps.touch.setVisible(false);
+    deps.ui.openTaskBox(conversation.view.name);
+    void deps.loadTasks?.(bot.npc.id).then((list) => {
+      if (list && !list.linked && this.taskFor?.visit === visit) deps.ui.blockTaskBox(NOT_SET_UP);
+    });
+  }
+
+  /** Gives the reason when the task could not be sent, for the box to show, and null otherwise. */
+  async sendTask(task: string): Promise<string | null> {
+    const { taskFor, deps } = this;
+    if (!taskFor || !deps.sendTask) return null;
+    const { npc } = taskFor.bot;
+    const result = await deps.sendTask(npc.id, task);
+    const open = this.taskFor?.visit === taskFor.visit;
+    const name = staffInfo(npc.id, npc.def).name;
+    if (!result.ok) {
+      if (!open) deps.ui.toast(`Task for ${name}: ${result.message}`, undefined, NEWS_MS);
+      return result.message;
+    }
+    if (open) this.closeTask();
+    if (!result.delivered) {
+      deps.ui.toast(`Saved, but not delivered to ${name}`, undefined, NEWS_MS);
+      return null;
+    }
+    deps.ui.toast(`Sent to ${name}`, undefined, undefined, true);
+    taskFor.bot.sent = SENT_TIME;
+    return null;
+  }
+
+  closeTask(): void {
+    if (this.mode !== 'task') return;
+    this.mode = 'play';
+    this.taskFor = null;
+    this.deps.ui.closeTaskBox();
+    this.deps.input.clear();
+    this.deps.touch.setVisible(true);
+  }
+
   resetProgress(): void {
     this.deps.progress.reset();
     this.refreshProgress();
@@ -486,8 +563,9 @@ export class Game {
           }
         : { open: false },
       laptop: { near: this.laptop?.botId ?? null, open: this.openLaptopId },
-      npcs: room.bots.map(({ npc, activity, speech, live, errand }) => ({
+      npcs: room.bots.map(({ office, npc, activity, speech, live, errand }) => ({
         id: npc.id,
+        office,
         x: npc.x,
         y: npc.y,
         facing: npc.facing,
@@ -536,6 +614,7 @@ export class Game {
     if (this.mode === 'dialogue') this.closeDialogue();
     if (this.mode === 'directory') this.closeDirectory();
     this.closeLaptop();
+    this.closeTask();
     this.mode = 'play';
     this.exit = null;
     this.setFade(0);
@@ -706,6 +785,7 @@ export class Game {
       if (this.mode === 'play') this.startErrands();
       this.updateBots(dt);
       this.updateEffects(dt);
+      for (const bot of this.bots) bot.sent = Math.max(bot.sent - dt, 0);
     }
 
     const interact = input.takeInteract();
@@ -714,6 +794,7 @@ export class Game {
     const directory = input.takeDirectory();
     const laptop = input.takeLaptop();
     const cancel = input.takeCancel();
+    const giveTask = input.takeTask();
 
     const shift = this.mode === 'dialogue' ? 1 : 0;
     this.dialogueShift += (shift - this.dialogueShift) * Math.min(dt * 10, 1);
@@ -724,6 +805,7 @@ export class Game {
         return;
       case 'dialogue':
         if (cancel) this.closeDialogue();
+        else if (giveTask) this.giveTask();
         else if (interact || advance) this.advanceDialogue();
         return;
       case 'directory':
@@ -734,6 +816,9 @@ export class Game {
         return;
       case 'links':
         if (cancel) this.closeLinks();
+        return;
+      case 'task':
+        if (cancel) this.closeTask();
         return;
       case 'leaving':
         this.setFade(Math.min(this.fade + dt / FADE_OUT, 1));
@@ -1010,6 +1095,7 @@ export class Game {
         color: npc.def.color,
         ...(live ? { live } : {}),
         ...(portrait ? { portrait: assetUrl(portrait) } : {}),
+        ...(deps.sendTask && this.mayTask(bot) ? { canGiveTask: true } : {}),
       };
       beginTalk(npc, player);
       player.facing = facingFor(npc.x - player.x, npc.y - player.y, player.facing);
@@ -1073,7 +1159,13 @@ export class Game {
       portrait: portrait ? assetUrl(portrait) : '',
       ...(live ? { live } : {}),
       ...(deps.remote ? { shared: deps.remote.laptop(botId) } : {}),
+      ...(owner && this.mayTask(owner) ? { showTasks: true } : {}),
     });
+  }
+
+  /** Tasks are for the owner, and only for this office's own coworkers. */
+  private mayTask({ office }: Bot): boolean {
+    return this.owner && !this.deps.remote && office === OWN_OFFICE;
   }
 
   private openDirectory(): void {
@@ -1315,8 +1407,10 @@ function pastimeAt({ mood, wander }: HangoutDef): Pastime {
 
 const sentence = (text: string): string => (/[.!?]$/.test(text) ? text : `${text}.`);
 
-function overlayFor({ npc, activity, errand }: Bot): OverlayName | null {
+function overlayFor({ npc, activity, errand, sent }: Bot): OverlayName | null {
   if (npc.mode === 'talk') return null;
+  // The same "!" as for somebody who jumps up.
+  if (sent > 0) return 'startled';
   if (errand?.phase === 'pop') return 'startled';
   if (errand?.phase === 'walk') return 'hustle';
   if (activity.annoyed > 0) return 'annoyed';

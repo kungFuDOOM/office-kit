@@ -5,7 +5,7 @@ import { expect, it } from 'vitest';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const files = [
-  'README.md', 'index.html', 'vercel.json', 'vite.config.ts', 'public/assets/world.json',
+  'README.md', 'SETUP.md', 'UPDATE.md', 'CHARACTERS.md', '.env.example', 'kit-version.json', 'index.html', 'vercel.json', 'vite.config.ts', 'public/assets/world.json',
   ...['src', 'api', 'scripts', 'tests'].flatMap((folder) =>
     readdirSync(join(root, folder), { recursive: true, withFileTypes: true })
       .filter((entry) => entry.isFile() && /\.(?:ts|mjs|css)$/.test(entry.name))

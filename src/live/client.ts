@@ -42,6 +42,15 @@ export async function checkAccess(fetchFn: Fetch = browserFetch): Promise<Access
   return reply?.body?.authRequired === true && reply.body.authenticated !== true ? 'locked' : 'open';
 }
 
+/**
+ * True only for someone who showed the passcode, and null without an answer. An office without a passcode has no
+ * owner, so nothing owner only is offered there.
+ */
+export async function checkOwner(fetchFn: Fetch = browserFetch): Promise<boolean | null> {
+  const reply = await ask(fetchFn, '/api/auth');
+  return reply ? reply.body?.authRequired === true && reply.body.authenticated === true : null;
+}
+
 export async function unlock(passcode: string, fetchFn: Fetch = browserFetch): Promise<UnlockResult> {
   const reply = await ask(fetchFn, '/api/auth', 'POST', { passcode });
   if (reply?.status === 401) return 'wrong';

@@ -60,6 +60,15 @@ const SCHEMA = `
     state text,
     PRIMARY KEY (bot_id, url)
   );
+  CREATE TABLE owner_tasks (
+    id bigserial PRIMARY KEY,
+    bot_id text NOT NULL,
+    task text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    delivery_status text NOT NULL DEFAULT 'pending' CHECK (delivery_status IN ('pending', 'delivered', 'failed')),
+    response_status integer,
+    delivered_at timestamptz
+  );
   CREATE TABLE office_sync (
     key text PRIMARY KEY,
     at timestamptz NOT NULL DEFAULT now()
@@ -108,7 +117,7 @@ export const db = new PGlite();
 /** A database that was just made: no tables at all. */
 export async function emptyDatabase(): Promise<void> {
   resetSchemaCache();
-  await db.exec('DROP TABLE IF EXISTS work_shots, work_updates, work_tasks, repo_items, office_sync, bot_status, whip_events, office_guest_shots, office_guest_floors, office_links, office_invites');
+  await db.exec('DROP TABLE IF EXISTS work_shots, work_updates, work_tasks, owner_tasks, repo_items, office_sync, bot_status, whip_events, office_guest_shots, office_guest_floors, office_links, office_invites');
 }
 
 export async function emptyOffice(): Promise<void> {

@@ -77,7 +77,12 @@ export interface NpcDef {
   behavior: NpcBehavior;
   wanderRadius: number;
   color: string;
+  /** Which office the coworker belongs to. Left out means this one. */
+  office?: string;
 }
+
+/** The office marker of this office's own coworkers. */
+export const OWN_OFFICE = 'own';
 
 /** A chair behind a desk. */
 export interface DeskDef {

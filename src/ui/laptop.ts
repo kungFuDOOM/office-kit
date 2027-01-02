@@ -4,6 +4,7 @@ import { feedFor, timeAgo } from '../laptop/botFeed';
 import type { Activity, ActivityItem } from '../laptop/feed';
 import type { BotHistory, HistoryLoader, HistoryTask } from '../laptop/history';
 import type { ActivityLoader } from '../laptop/load';
+import type { GivenTask, TaskListLoader } from '../live/ownerTasks';
 import type { FloorTask, ShareLevel } from '../links/types';
 import { cssUrl, loadImage } from './art';
 import { Avatar, button, el, handleDialogKeys, releaseFocus } from './dom';
@@ -19,6 +20,8 @@ export interface LaptopOwner {
   live?: LiveNote;
   /** Set for a coworker of another office. Only what that office shares is shown. */
   shared?: SharedLaptop;
+  /** Owner only: also list the tasks given to this coworker. */
+  showTasks?: boolean;
 }
 
 export interface SharedLaptop {
@@ -65,6 +68,23 @@ function workItem(item: ActivityItem): HTMLElement {
   return row;
 }
 
+const DELIVERY: Readonly<Record<GivenTask['delivery'], string>> = {
+  delivered: 'Delivered',
+  failed: 'Not delivered',
+  pending: 'Not confirmed',
+};
+
+function givenList(tasks: readonly GivenTask[]): HTMLElement[] {
+  if (tasks.length === 0) return [];
+  const list = el('ol', 'history-updates');
+  for (const { task, at, delivery } of tasks) {
+    const item = el('li', 'history-update');
+    item.append(el('time', 'history-time', `${timeAgo(at)}, ${DELIVERY[delivery]}`), el('p', 'given-task', task));
+    list.append(item);
+  }
+  return [el('p', 'laptop-count', 'Tasks you gave'), list];
+}
+
 function stamp(at: string): string {
   return timeAgo(at);
 }
@@ -85,6 +105,7 @@ export class LaptopView {
   private readonly root: HTMLElement;
   private readonly load: ActivityLoader;
   private readonly loadHistory: HistoryLoader | null;
+  private readonly loadTasks: TaskListLoader | null;
   private readonly overlay = el('div', 'laptop');
   private readonly dialog = el('div', 'laptop-window');
   private readonly avatar = new Avatar();
@@ -100,8 +121,15 @@ export class LaptopView {
   private showcase: Showcase | null = null;
   private shotUrl: (id: number) => string = localShot;
 
-  constructor(root: HTMLElement, onClose: () => void, load: ActivityLoader, loadHistory: HistoryLoader | null = null) {
+  constructor(
+    root: HTMLElement,
+    onClose: () => void,
+    load: ActivityLoader,
+    loadHistory: HistoryLoader | null = null,
+    loadTasks: TaskListLoader | null = null,
+  ) {
     this.root = root;
+    this.loadTasks = loadTasks;
     this.load = load;
     this.loadHistory = loadHistory;
     this.dialog.setAttribute('role', 'dialog');
@@ -200,16 +228,19 @@ export class LaptopView {
       if (visit === this.visit) this.renderShared(owner.name, owner.shared, tasks);
       return;
     }
+    const tasks = owner.showTasks && this.loadTasks ? this.loadTasks(owner.id) : null;
     const history = this.loadHistory ? await this.loadHistory(owner.id) : null;
     if (visit !== this.visit) return;
     // Project pictures live in the activity file, even after sync has stored the repo list.
     const activity = repoLaptop(owner.id) !== null ? await this.load() : null;
     if (visit !== this.visit) return;
-    this.render(owner, history, activity);
+    const given = tasks ? ((await tasks)?.tasks ?? []) : [];
+    if (visit !== this.visit) return;
+    this.render(owner, history, activity, given);
   }
 
-  private render(owner: LaptopOwner, history: BotHistory | null, activity: Activity | null): void {
-    const parts: HTMLElement[] = [];
+  private render(owner: LaptopOwner, history: BotHistory | null, activity: Activity | null, given: readonly GivenTask[]): void {
+    const parts: HTMLElement[] = givenList(given);
     const shown = (history?.tasks ?? []).filter((task) => task.summary || task.updates.length > 0 || task.shots.length > 0);
     const latest = shown[0];
     const hasHistoryShot = shown.some((task) => task.shots.length > 0);
