@@ -168,6 +168,12 @@ export class TouchControls {
     if (this.talkLabel.textContent !== label) this.talkLabel.textContent = label;
   }
 
+  /** There is no whip on a visit to another office. */
+  setWhipAllowed(allowed: boolean): void {
+    this.whip.hidden = !allowed;
+    if (!allowed) this.endWhipPress();
+  }
+
   /** Lights the button up while a slacker is within reach. */
   setWhipHot(hot: boolean): void {
     this.whip.classList.toggle('is-ready', hot);

@@ -101,6 +101,48 @@ async function createTables(sql: Sql): Promise<void> {
       key text PRIMARY KEY,
       at timestamptz NOT NULL DEFAULT now()
     )`;
+  await sql`
+    CREATE TABLE IF NOT EXISTS office_invites (
+      id bigserial PRIMARY KEY,
+      label text NOT NULL DEFAULT '',
+      access_level text NOT NULL,
+      share_level text NOT NULL,
+      token_hash text NOT NULL UNIQUE,
+      created_at timestamptz NOT NULL DEFAULT now(),
+      last_seen_at timestamptz,
+      revoked_at timestamptz
+    )`;
+  await sql`
+    CREATE TABLE IF NOT EXISTS office_links (
+      id bigserial PRIMARY KEY,
+      host_url text NOT NULL,
+      token text NOT NULL,
+      bypass_secret text,
+      office_name text NOT NULL,
+      access_level text NOT NULL,
+      share_level text NOT NULL,
+      guest_share_level text NOT NULL,
+      created_at timestamptz NOT NULL DEFAULT now(),
+      last_synced_at timestamptz,
+      revoked boolean NOT NULL DEFAULT false,
+      UNIQUE (host_url, token)
+    )`;
+  await sql`
+    CREATE TABLE IF NOT EXISTS office_guest_floors (
+      invite_id bigint PRIMARY KEY REFERENCES office_invites(id) ON DELETE CASCADE,
+      office_name text NOT NULL,
+      share_level text NOT NULL,
+      bots jsonb NOT NULL,
+      updated_at timestamptz NOT NULL DEFAULT now()
+    )`;
+  await sql`
+    CREATE TABLE IF NOT EXISTS office_guest_shots (
+      invite_id bigint NOT NULL REFERENCES office_invites(id) ON DELETE CASCADE,
+      shot_id bigint NOT NULL,
+      mime text NOT NULL,
+      bytes bytea NOT NULL,
+      PRIMARY KEY (invite_id, shot_id)
+    )`;
   await sql`CREATE INDEX IF NOT EXISTS work_tasks_bot_started ON work_tasks (bot_id, started_at DESC)`;
   await sql`CREATE INDEX IF NOT EXISTS work_shots_created ON work_shots (created_at)`;
 }

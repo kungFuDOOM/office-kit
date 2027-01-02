@@ -1,4 +1,5 @@
 import type { WhipSound } from './audio/whip';
+import type { ShareLevel } from './links/types';
 import { pickReaction, pickSwarmLine, slackHabits } from './content/reactions';
 import { staffInfo } from './content/staff';
 import type { Input } from './input/input';
@@ -43,11 +44,14 @@ import {
   type MapDef,
   type Mood,
   type NpcDef,
+  type ObjectDef,
   type Rect,
   type Vec2,
   type WorldData,
 } from './types';
+import type { SharedLaptop } from './ui/laptop';
 import type { DialogueView, DirectoryEntry, DirectoryRoom, GameUI, LiveNote } from './ui/ui';
+import { ELEVATOR_ID, elevatorObject } from './world/elevator';
 import { assetUrl } from './world/loader';
 
 const BREAK_ROOM = 'breakroom';
@@ -73,7 +77,7 @@ const SHOWCASE_EVERY = 3.5;
 const SLACK_KINDS: readonly SlackKind[] = ['doze', 'phone', 'shuffle'];
 const SLACK_OVERLAY: Readonly<Record<SlackKind, OverlayName>> = { doze: 'zzz', phone: 'phone', shuffle: 'slacking' };
 
-type Mode = 'title' | 'play' | 'leaving' | 'dialogue' | 'directory' | 'laptop';
+type Mode = 'title' | 'play' | 'leaving' | 'dialogue' | 'directory' | 'laptop' | 'links';
 
 /** A coworker's body, mood, and whatever they are blurting out. */
 interface Bot {
@@ -115,6 +119,8 @@ interface Room {
   /** The bodies of the same coworkers, in the same order. */
   readonly npcs: NpcState[];
   laptops: LaptopSpot[];
+  /** The things to look at, with the elevator when this room has one. */
+  objects: ObjectDef[];
   /** Break spots, and the tiles around every desk. Nobody on a stroll rests there. */
   readonly reserved: readonly Vec2[];
 }
@@ -141,6 +147,13 @@ interface Conversation {
   newlyMet: boolean;
 }
 
+/** Set for a floor of another office, which can be looked around but not whipped. */
+export interface RemoteFloor {
+  officeName: string;
+  shareLevel: ShareLevel;
+  laptop(botId: string): SharedLaptop;
+}
+
 export interface GameDeps {
   world: WorldData;
   renderer: Renderer;
@@ -157,6 +170,9 @@ export interface GameDeps {
   tasks?: TaskLedger;
   /** The time in milliseconds, which decides who spends the break where. */
   now?: () => number;
+  /** Opens the floor picker. Without it there is no elevator in the lobby. */
+  onElevator?: () => void;
+  remote?: RemoteFloor;
 }
 
 export interface BotStatus {
@@ -221,6 +237,7 @@ export class Game {
   private effects: Effect[] = [];
   /** Counts the boosts, so only the answer to the last one changes the message. */
   private boosts = 0;
+  private elevatorLit = false;
   private readonly doorTrigger = new DoorTrigger();
   private readonly player: Actor = {
     id: PLAYER_ID,
@@ -261,6 +278,7 @@ export class Game {
     this.tasks = deps.tasks ?? new TaskLedger(null);
     for (const source of Object.values(world.maps)) {
       const map = source;
+      const elevator = deps.onElevator ? elevatorObject(map, world.tiles) : null;
       const room: Room = {
         map,
         collision: buildCollision(map, world.tiles),
@@ -269,6 +287,7 @@ export class Game {
           return this.bots.map((bot) => bot.npc);
         },
         laptops: findLaptops(map),
+        objects: elevator ? [...map.objects, elevator] : map.objects,
         reserved: [...map.npcs.flatMap(tilesAround), ...(map.hangouts ?? [])],
       };
       room.bots = map.npcs.map((def): Bot => ({
@@ -285,7 +304,8 @@ export class Game {
         errand: null,
       }));
       const first = room.bots.find((bot) => bot.activity.kinds.length > 0);
-      if (first) this.nodOff(first, first.activity.kinds[0] ?? 'doze', OPENING_SLACK_TIME);
+      // On a linked floor nobody is made up to be slacking, their status is real.
+      if (first && !deps.remote) this.nodOff(first, first.activity.kinds[0] ?? 'doze', OPENING_SLACK_TIME);
       this.rooms.set(map.id, room);
       for (const bot of room.bots) {
         this.bots.push(bot);
@@ -341,7 +361,8 @@ export class Game {
     this.deps.input.clear();
     this.deps.ui.hideTitle();
     this.deps.touch.setVisible(true);
-    this.deps.ui.showBanner(this.room.map.name);
+    // A linked floor has its name on the wall and in the bar already.
+    if (!this.room.map.linked) this.deps.ui.showBanner(this.room.map.name);
   }
 
   /** Advances by real elapsed seconds. Long gaps, such as a hidden tab, are cut short. */
@@ -353,6 +374,53 @@ export class Game {
       left -= dt;
     }
     this.draw();
+  }
+
+  /** Shows the light on the elevator once there is another floor to go to. */
+  setElevatorLit(lit: boolean): void {
+    this.elevatorLit = lit;
+  }
+
+  /** The floor picker, from the elevator or the button at the top. */
+  openLinks(): void {
+    if (this.mode !== 'play' || !this.deps.onElevator) return;
+    this.mode = 'links';
+    this.whip.cancel();
+    this.standStill();
+    this.setWhipHot(false);
+    this.setTarget(null);
+    this.deps.ui.setPrompt(null);
+    this.deps.touch.setVisible(false);
+    this.deps.onElevator();
+  }
+
+  closeLinks(): void {
+    if (this.mode !== 'links') return;
+    this.mode = 'play';
+    this.deps.ui.closeLinks();
+    this.deps.input.clear();
+    this.deps.touch.setVisible(true);
+  }
+
+  /** Puts everything away before the player leaves for another floor. */
+  suspend(): void {
+    if (this.mode === 'dialogue') this.closeDialogue();
+    this.closeDirectory();
+    this.closeLaptop();
+    this.closeLinks();
+    this.clearEffects();
+    this.setTarget(null);
+    this.deps.ui.setPrompt(null);
+    this.deps.input.clear();
+  }
+
+  /** Takes the screen back after a visit to another floor. */
+  resume(): void {
+    if (this.mode === 'title') return;
+    this.refreshProgress();
+    this.deps.ui.setProductivity(this.productivity);
+    this.deps.touch.setVisible(true);
+    this.deps.ui.showBanner(this.room.map.name);
   }
 
   advanceDialogue(): void {
@@ -664,6 +732,9 @@ export class Game {
       case 'laptop':
         if (cancel || laptop) this.closeLaptop();
         return;
+      case 'links':
+        if (cancel) this.closeLinks();
+        return;
       case 'leaving':
         this.setFade(Math.min(this.fade + dt / FADE_OUT, 1));
         if (this.fade >= 1) this.finishExit();
@@ -686,12 +757,12 @@ export class Game {
       this.setTarget(null);
       return;
     }
-    const prey = findWhipTarget(this.player, this.whipCandidates(), this.room.collision);
+    const prey = this.deps.remote ? null : findWhipTarget(this.player, this.whipCandidates(), this.room.collision);
     this.whipTarget = prey?.id ?? null;
     const boostable = prey !== null && !prey.slacking && this.worksLive(prey.id);
     this.setWhipHot(prey?.slacking === true || boostable);
     this.whipHint = !this.whipHot ? null : boostable ? 'F  Boost the swarm' : 'F  Whip the slacker';
-    let target = findTarget(this.player, this.room.npcs, this.room.map.objects);
+    let target = findTarget(this.player, this.room.npcs, this.room.objects);
     let laptop = nearestLaptop(this.player, this.room.laptops, target?.id);
     if (laptop && this.isBesideDesk(target, laptop)) {
       target = findTarget(this.player, this.room.npcs, []);
@@ -703,14 +774,14 @@ export class Game {
     // Coworkers sit right behind their laptops, so talking comes first and the laptop has a key of its own.
     if (pressed.interact && this.target && free) this.talk(this.target);
     else if ((pressed.laptop || pressed.interact) && this.laptop && free) this.openLaptop(this.laptop);
-    else if (pressed.whip) this.swing(prey);
+    else if (pressed.whip && !this.deps.remote) this.swing(prey);
     else if (pressed.directory) this.openDirectory();
   }
 
   /** Whether the target is only a thing next to the desk the player is using. */
   private isBesideDesk(target: Target | null, { desk }: LaptopSpot): boolean {
     if (target?.kind !== 'object') return false;
-    const object = this.room.map.objects.find((candidate) => candidate.id === target.id);
+    const object = this.room.objects.find((candidate) => candidate.id === target.id);
     return object !== undefined && deskComesFirst(this.player, desk, tileCenter(object.x, object.y));
   }
 
@@ -912,6 +983,10 @@ export class Game {
 
   private talk(target: Target): void {
     const { deps, player, room } = this;
+    if (target.kind === 'object' && target.id === ELEVATOR_ID) {
+      this.openLinks();
+      return;
+    }
     let view: DialogueView;
     let npc: NpcState | null = null;
     let newlyMet = false;
@@ -926,8 +1001,10 @@ export class Game {
         kind: 'npc',
         name: info.name,
         role: info.role,
-        job: info.job,
-        text: live?.task
+        job: deps.remote ? `Works at ${deps.remote.officeName}.` : info.job,
+        text: deps.remote
+          ? remoteLine(deps.remote.shareLevel, live)
+          : live?.task
           ? `Right now I am on this: ${sentence(live.task)}`
           : (info.lines[deps.progress.nextLine(npc.id, info.lines.length)] ?? 'Hello!'),
         color: npc.def.color,
@@ -938,7 +1015,7 @@ export class Game {
       player.facing = facingFor(npc.x - player.x, npc.y - player.y, player.facing);
       newlyMet = deps.progress.meet(npc.id);
     } else {
-      const object = room.map.objects.find((candidate) => candidate.id === target.id);
+      const object = room.objects.find((candidate) => candidate.id === target.id);
       if (!object) return;
       view = { kind: 'object', name: object.name, text: object.text };
     }
@@ -995,6 +1072,7 @@ export class Game {
       role,
       portrait: portrait ? assetUrl(portrait) : '',
       ...(live ? { live } : {}),
+      ...(deps.remote ? { shared: deps.remote.laptop(botId) } : {}),
     });
   }
 
@@ -1080,8 +1158,10 @@ export class Game {
       return;
     }
     const name = target.kind === 'npc' ? staffInfo(target.id, this.npcDef(target.id)).name : target.name;
-    ui.setPrompt(target.kind === 'npc' ? `E  Talk to ${name}` : `E  Look at ${name}`, laptopHint && `L  ${laptopHint}`, whipHint);
-    touch.setTalkEnabled(true, target.kind === 'npc' ? 'Talk' : 'Look');
+    const elevator = target.kind === 'object' && target.id === ELEVATOR_ID;
+    const action = target.kind === 'npc' ? `E  Talk to ${name}` : elevator ? 'E  Take the elevator' : `E  Look at ${name}`;
+    ui.setPrompt(action, laptopHint && `L  ${laptopHint}`, whipHint);
+    touch.setTalkEnabled(true, target.kind === 'npc' ? 'Talk' : elevator ? 'Ride' : 'Look');
   }
 
   private laptopName({ botId }: LaptopSpot): string {
@@ -1111,14 +1191,14 @@ export class Game {
         : null;
     }
     if (target.kind === 'object') {
-      const object = room.map.objects.find((candidate) => candidate.id === target.id);
+      const object = room.objects.find((candidate) => candidate.id === target.id);
       return object
-        ? { x: object.x + 0.5, y: object.y + 0.5, lift: 12, symbol: 'look', label: object.name }
+        ? { x: object.x + 0.5, y: object.y + 0.5, lift: object.id === ELEVATOR_ID ? 40 : 12, symbol: 'look', label: object.name }
         : null;
     }
     const bot = room.bots.find((candidate) => candidate.npc.id === target.id);
-    // The speech bubble and the start of a new task take the spot above the head.
-    if (!bot || bot.speech || bot.errand?.phase === 'pop') return null;
+    // The speech bubble and the start of a new task take the spot above the head. A linked floor has name plates.
+    if (!bot || bot.speech || bot.errand?.phase === 'pop' || deps.remote) return null;
     const { npc } = bot;
     return {
       x: npc.x,
@@ -1148,6 +1228,11 @@ export class Game {
     if (spot && !isSlack(spot.mood)) {
       actor.mood = { picture: spot.mood, phase: ((spot.x * 5 + spot.y * 3) % 11) / 11 };
     }
+    if (this.deps.remote) {
+      const working = bot.live?.status === 'working';
+      // Only the status and the number of helpers, never the task.
+      actor.plate = { name: staffInfo(npc.id, npc.def).name, working, swarm: working ? (bot.live?.swarm ?? 0) : 0 };
+    }
     if (paused) return actor;
     if (errand?.phase === 'pop') actor.lift = hop(POP_TIME - errand.left);
     else if (bot.busy > 0 && npc.mode !== 'talk') actor.lift = Math.abs(Math.sin(this.time * 18));
@@ -1168,9 +1253,12 @@ export class Game {
       swing: this.whip.time,
       sparks: this.sparks,
       effects: this.effects,
+      elevator: this.room.objects.some(({ id }) => id === ELEVATOR_ID) ? { lit: this.elevatorLit, ...this.room.map.linked?.elevator } : null,
       // The dialogue panel is the only one talking while it is open.
-      bubbles: this.room.bots.flatMap(({ npc, speech }) =>
-        speech && !talking
+      bubbles: this.room.bots.flatMap((bot) => {
+        const { npc } = bot;
+        const speech = bot.speech ?? this.remoteSpeech(bot);
+        return speech && !talking
           ? [
               {
                 x: npc.x,
@@ -1180,14 +1268,28 @@ export class Game {
                 secondsLeft: speech.left,
               },
             ]
-          : [],
-      ),
+          : [];
+      }),
       player: this.player,
       marker: this.marker(),
       dialogue: this.dialogueShift,
       time: this.time,
     });
   }
+
+  /** On another floor, whoever is within reach says what they are up to, as far as their office shares it. */
+  private remoteSpeech({ npc, live }: Bot): { text: string; left: number } | null {
+    if (!this.deps.remote || this.mode !== 'play' || this.target?.id !== npc.id || live?.status !== 'working') return null;
+    const doing = live.swarm > 0 ? `Boosted x${live.swarm}` : 'Working';
+    const task = live.task && live.task.length > 90 ? `${live.task.slice(0, 87).trimEnd()}...` : live.task;
+    return { text: task ? `${doing}: ${task}` : doing, left: 1 };
+  }
+}
+
+function remoteLine(level: ShareLevel, live: LiveNote | null): string {
+  if (live?.task) return `Right now I am on this: ${sentence(live.task)}`;
+  if (!live?.working) return 'I am taking a break at the moment.';
+  return level === 'status' ? 'Busy at my desk. Our office only shares desk status.' : 'Busy at my desk.';
 }
 
 /** The live status in words, or null without one. */

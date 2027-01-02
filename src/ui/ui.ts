@@ -3,6 +3,7 @@ import { PARCHMENT, readableOn, type Rgb } from './color';
 import { DirectoryView } from './directory';
 import { Avatar, button, el, releaseFocus } from './dom';
 import { LaptopView, type LaptopArt, type LaptopOwner } from './laptop';
+import { LinksView, type LinksHandlers } from './links';
 import type { HistoryLoader } from '../laptop/history';
 import type { ActivityLoader } from '../laptop/load';
 import type { Rect } from '../render/bubble';
@@ -54,6 +55,8 @@ export interface UICallbacks {
   onCloseDirectory(): void;
   onResetProgress(): void;
   onCloseLaptop(): void;
+  onToggleLinks?(): void;
+  onHomeFloor?(): void;
 }
 
 /** Who the office belongs to, for the title screen. */
@@ -66,7 +69,7 @@ const CHARS_PER_SECOND = 70;
 const BANNER_MS = 2000;
 const TOAST_MS = 2600;
 /** Everything that can sit on top of the game while walking around, touch controls included. */
-const HUD = '.chip, .output, .banner, .prompt, .toast, .rotate-hint, .stick, .whip, .talk, .laptop-button';
+const HUD = '.chip, .floors-button, .floor-bar, .output, .banner, .prompt, .toast, .rotate-hint, .stick, .whip, .talk, .laptop-button';
 
 function keyHint(key: string, label: string): HTMLElement {
   const hint = el('span', 'key-hint');
@@ -86,7 +89,10 @@ function setupNote(): HTMLElement {
 
 /** Browser gestures that would zoom, select or pop a menu over the game. */
 function blockPageGestures(): void {
-  const prevent = (e: Event): void => e.preventDefault();
+  // Text fields keep their menu, so a code can be pasted with the mouse or a long press.
+  const prevent = (e: Event): void => {
+    if (!(e.target as Element | null)?.closest?.('input, textarea')) e.preventDefault();
+  };
   for (const type of ['gesturestart', 'gesturechange', 'dblclick', 'contextmenu', 'dragstart']) {
     document.addEventListener(type, prevent, { passive: false });
   }
@@ -128,6 +134,10 @@ export class GameUI {
 
   private readonly directory: DirectoryView;
   private readonly laptop: LaptopView;
+  private links: LinksView | null = null;
+  private readonly floorsButton: HTMLButtonElement;
+  private readonly floorBar = el('div', 'floor-bar');
+  private readonly floorName = el('span', 'floor-name');
 
   private paper: Rgb = PARCHMENT;
   private ready = false;
@@ -160,6 +170,17 @@ export class GameUI {
       cb.onToggleDirectory();
     });
 
+    this.floorsButton = button('floors-button', 'Floors', () => {
+      this.floorsButton.blur();
+      cb.onToggleLinks?.();
+    });
+    this.floorsButton.setAttribute('aria-label', 'Floors and linked offices');
+    const back = button('btn btn-small', 'Floor 1', () => {
+      back.blur();
+      cb.onHomeFloor?.();
+    });
+    this.floorBar.append(this.floorName, back);
+    this.floorBar.hidden = true;
     this.fade.hidden = true;
     this.buildHud();
     this.buildDialogue();
@@ -367,6 +388,26 @@ export class GameUI {
     this.laptop.close();
   }
 
+  setupLinks(handlers: LinksHandlers): void {
+    this.links = new LinksView(this.root, handlers);
+    this.root.append(this.floorsButton);
+  }
+
+  openLinks(): void {
+    this.links?.open();
+  }
+
+  closeLinks(): void {
+    this.links?.close();
+  }
+
+  /** Which floor this is, with the way home. Null on Floor 1. */
+  setFloor(text: string | null): void {
+    this.floorName.textContent = text ?? '';
+    this.floorBar.hidden = text === null;
+    this.root.classList.toggle('is-visiting', text !== null);
+  }
+
   /** The tag is a small note below the message. */
   toast(text: string, tag?: string, ms = TOAST_MS): void {
     window.clearTimeout(this.toastTimer);
@@ -455,6 +496,7 @@ export class GameUI {
     this.root.append(
       this.fade,
       this.chip,
+      this.floorBar,
       this.output,
       this.prompt,
       this.banner,

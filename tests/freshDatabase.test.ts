@@ -1,6 +1,9 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as auth from '../api/auth';
 import * as history from '../api/history';
+import * as links from '../api/links';
+import * as feed from '../api/links/feed';
+import * as linkShot from '../api/links/shot';
 import * as shot from '../api/shot';
 import * as status from '../api/status';
 import * as whip from '../api/whip';
@@ -108,6 +111,20 @@ describe('a database without any tables', () => {
     expect((await read(history.GET(request('GET', `/api/history?bot=${ID}`, undefined, owner)))).code).toBe(200);
     await emptyDatabase();
     expect((await read(shot.GET(request('GET', '/api/shot?id=1', undefined, owner)))).code).toBe(404);
+  });
+
+  it.each([
+    ['lists links', async () => links.GET(request('GET', '/api/links', undefined, await ownerCookie())), 200],
+    ['refreshes links', async () => links.GET(request('GET', '/api/links?sync=1', undefined, await ownerCookie())), 200],
+    ['reads a guest floor', async () => links.GET(request('GET', '/api/links?floor=1', undefined, await ownerCookie())), 404],
+    ['visits a link', async () => links.GET(request('GET', '/api/links?link=1', undefined, await ownerCookie())), 404],
+    ['creates an invite', async () => links.POST(request('POST', '/api/links', { action: 'create', accessLevel: 'full' }, await ownerCookie())), 200],
+    ['revokes', async () => links.POST(request('POST', '/api/links', { action: 'revoke', id: 1 }, await ownerCookie())), 404],
+    ['unlinks', async () => links.POST(request('POST', '/api/links', { action: 'unlink', id: 1 }, await ownerCookie())), 404],
+    ['turns away a feed token', async () => feed.GET(request('GET', '/api/links/feed', undefined, { Authorization: `Bearer ${'a'.repeat(43)}` })), 401],
+    ['turns away a shot token', async () => linkShot.GET(request('GET', '/api/links/shot?id=1', undefined, { Authorization: `Bearer ${'a'.repeat(43)}` })), 401],
+  ])('%s as the very first request', async (_name, send, code) => {
+    expect((await send()).status).toBe(code);
   });
 
   it('copes with several first requests at once', async () => {

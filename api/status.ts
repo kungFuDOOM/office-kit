@@ -2,6 +2,7 @@ import { authRequired, isBot, isOwner, unauthorized } from './_lib/auth.js';
 import { database } from './_lib/db.js';
 import { badRequest, guard, json, readBody } from './_lib/http.js';
 import { recordDone, recordTask } from './_lib/history.js';
+import { syncLater } from './_lib/links.js';
 import { isBotId } from './_lib/roster.js';
 import { withSchema } from './_lib/schema.js';
 import { stripSecrets } from './_lib/secrets.js';
@@ -58,7 +59,7 @@ export function POST(request: Request): Promise<Response> {
     if (!body) return badRequest('Send a JSON object.');
     const { bot_id: id, status, task_summary: summary, swarm_level: swarm, seen_at: seen, new_task: newTask = false } = body;
     if (!isBotId(id)) return badRequest('bot_id is not one of the coworkers.');
-    if (body.done !== undefined) return finishJob(id, body);
+    if (body.done !== undefined) return finishJob(request, id, body);
     if (status !== 'working' && status !== 'idle') return badRequest('status has to be working or idle.');
     if (summary !== undefined && summary !== null && typeof summary !== 'string') {
       return badRequest('task_summary has to be text or null.');
@@ -124,6 +125,8 @@ export function POST(request: Request): Promise<Response> {
       }
     }
     const bot = liveStatus(row as BotRow);
+    // Linked offices that show these coworkers on a guest floor hear about it too.
+    await syncLater(sql, request);
     return json({
       ok: true,
       applied,
@@ -137,7 +140,7 @@ export function POST(request: Request): Promise<Response> {
  * A job is over, and its boost with it. This is no check-in: whether and until when the coworker is at the desk stays
  * exactly as it was. A boost from after `done_at` belongs to the next job, for a message that was held up on the way.
  */
-async function finishJob(id: string, { done, done_at: time, ...rest }: Record<string, unknown>): Promise<Response> {
+async function finishJob(request: Request, id: string, { done, done_at: time, ...rest }: Record<string, unknown>): Promise<Response> {
   const at = time === undefined ? new Date() : parseSeenAt(time);
   if (done !== true || Object.keys(rest).some((key) => key !== 'bot_id')) {
     return badRequest('done has to be true, and goes with nothing but bot_id and done_at.');
@@ -157,6 +160,7 @@ async function finishJob(id: string, { done, done_at: time, ...rest }: Record<st
   } catch {
     // Clearing the boost still counts when history tables are not ready yet.
   }
+  await syncLater(sql, request);
   return json({ ok: true, bot_id: id, cleared: rows.length > 0 });
 }
 

@@ -39,7 +39,7 @@ function readCookie(request: Request, name: string): string | null {
   return null;
 }
 
-function isLocal(request: Request): boolean {
+export function isLocal(request: Request): boolean {
   const host = request.headers.get('host') ?? new URL(request.url).host;
   return /^(?:localhost|127\.0\.0\.1)(?::\d+)?$/i.test(host);
 }
