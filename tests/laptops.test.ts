@@ -13,6 +13,8 @@ import { makeNpc, makeProp, makeRoom, seededRng } from './helpers';
 import { world } from './office';
 const maps = Object.values(world.maps);
 const STEP = 1 / 60;
+/** Right in front of the desk of Pixel, which fills the tile before it. */
+const PIXEL_DESK = { map: 'dev', x: 12.5, y: 4.8 };
 
 /** Every free tile the player can walk to from which this laptop is the one within reach. */
 function standsFor(id: string): { map: string; x: number; y: number }[] {
@@ -144,7 +146,7 @@ describe('using laptops', () => {
   });
 
   it('offers both when a coworker sits at the desk', () => {
-    const at = { map: 'dev', x: 12, y: 4 };
+    const at = PIXEL_DESK;
     t.go(at);
     const state = t.game.getState();
     expect(state).toMatchObject({ nearby: { id: 'pixel' }, laptop: { near: 'pixel' } });
@@ -172,7 +174,7 @@ describe('using laptops', () => {
   });
 
   it('pauses the office and ignores every other action while open', () => {
-    t.go({ map: 'dev', x: 12, y: 4 });
+    t.go(PIXEL_DESK);
     t.press('KeyL');
     const before = t.game.getState();
     expect(t.touch.setVisible).toHaveBeenLastCalledWith(false);
@@ -189,7 +191,7 @@ describe('using laptops', () => {
   });
 
   it('closes from the button, with L, and when teleporting', () => {
-    const at = { map: 'dev', x: 12, y: 4 };
+    const at = PIXEL_DESK;
     t.go(at);
     t.press('KeyL');
     t.game.closeLaptop();
@@ -217,7 +219,7 @@ describe('using laptops', () => {
     expect(t.scene().laptops).toHaveLength(1);
     t.go({ map: 'ops', x: 7, y: 12 });
     expect(t.scene().laptops).toHaveLength(1);
-    t.go({ map: 'dev', x: 12, y: 4 });
+    t.go(PIXEL_DESK);
     expect(t.scene().laptops).toHaveLength(0);
   });
 });

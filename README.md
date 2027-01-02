@@ -70,6 +70,7 @@ Edit `office.config.json` to change the team. Secrets and settings are listed in
 | Talk, look | E or Enter | Talk button |
 | Use a laptop | L, or E when nobody is around | Laptop button |
 | Crack the whip | F or Space | Whip button |
+| Play an arcade cabinet | E next to it, then arrows or WASD and Space. P pauses, M is sound, Escape goes back | Play button, then the pad, swipes or taps |
 | Staff directory | M or Tab | "Met" counter |
 | Close | Escape | Close button |
 

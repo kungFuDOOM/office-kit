@@ -100,8 +100,8 @@ function floorRoom(npcs: NpcDef[], cols: number, x0: number, { kind, narrow, squ
   const props: PropPlacement[] = npcs.map((npc, i) => {
     const x = npc.x + 0.5;
     const y = npc.y + 1.52;
-    // Narrower than the picture, which leaves a way through between two desks.
-    return { ...prop(DESKS[i % DESKS.length]!, x, y, { x: x - 0.7, y: y - 0.67, w: 1.4, h: 0.44 }), id: `desk_${i}` };
+    // Solid down to the legs, but narrower than the picture, which leaves a way through between two desks.
+    return { ...prop(DESKS[i % DESKS.length]!, x, y, { x: x - 0.7, y: y - 0.76, w: 1.4, h: 0.83 }), id: `desk_${i}` };
   });
   const bottom = height - 1.3;
   // Not where the last row of desks is.

@@ -193,7 +193,7 @@ describe('moving between the desk and the Break Room', () => {
       text: 'Right now I am on this: Fixing the lap timer.', live: { working: true, label: 'Working', task: 'Fixing the lap timer' },
     }));
     t.press('Escape');
-    t.go('dev', deskOf('byte').x, 4);
+    t.go('dev', deskOf('byte').x + 0.5, 4.8);
     t.press('KeyL');
     expect(t.ui.openLaptop).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'byte', live: expect.objectContaining({ task: 'Fixing the lap timer' }) }));
     t.press('Escape');

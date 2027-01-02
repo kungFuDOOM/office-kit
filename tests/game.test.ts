@@ -21,7 +21,7 @@ function room(id: string, extra: object): object {
   };
 }
 
-function setup() {
+function setup(lobby: object = {}) {
   const { world } = parseWorld({
     version: 1,
     tileSize: 32,
@@ -37,6 +37,7 @@ function setup() {
         ],
         npcs: [{ id: 'cleo', name: 'F', role: 'r', x: 5, y: 2, facing: 'up', behavior: 'desk', color: '#f00' }],
         objects: [{ id: 'board', x: 2, y: 0, name: 'Board', text: 'Hello board' }],
+        ...lobby,
       }),
       dev: room('dev', {
         doors: [
@@ -62,6 +63,9 @@ function setup() {
     closeDirectory: vi.fn(),
     toast: vi.fn(),
     setFade: vi.fn(),
+    openArcade: vi.fn(),
+    closeArcade: vi.fn(),
+    frameArcade: vi.fn(),
   };
   const touch = { setVisible: vi.fn(), setTalkEnabled: vi.fn(), reset: vi.fn(), setWhipHot: vi.fn() };
   const renderer = { draw: vi.fn(), characterHeight: () => 46 };
@@ -188,5 +192,36 @@ describe('game', () => {
     expect(t.game.teleport('nowhere', 1, 1)).toBe(false);
     expect(t.game.teleport('lobby', 0, 0)).toBe(false);
     expect(t.game.teleport('lobby', NaN, 1)).toBe(false);
+  });
+});
+
+describe('arcade cabinets', () => {
+  it('opens the arcade, holds the office still, and closes again', () => {
+    const t = setup({
+      props: [{ id: 'lab_arcade_r', type: 'arcade_cabinet', x: 5.5, y: 3.5 }],
+    });
+    t.game.start();
+    t.run(0.1);
+    expect(t.ui.setPrompt.mock.lastCall![0]).toBe('E  Play Retro Arcade Cabinet');
+    expect(t.touch.setTalkEnabled).toHaveBeenLastCalledWith(true, 'Play');
+
+    t.input.pressInteract();
+    t.run(0.1);
+    expect(t.game.getState().mode).toBe('arcade');
+    expect(t.ui.openArcade).toHaveBeenCalledWith('bricks');
+    expect(t.ui.showDialogue).not.toHaveBeenCalled();
+    expect(t.touch.setVisible).toHaveBeenLastCalledWith(false);
+    expect(t.ui.frameArcade).toHaveBeenCalled();
+
+    const before = t.game.getState().player;
+    t.input.pressWhip();
+    t.hold(1, 0, 0.5);
+    expect(t.game.getState().player).toEqual(before);
+    expect(t.game.getState().whip.cracks).toBe(0);
+
+    t.game.closeArcade();
+    expect(t.game.getState().mode).toBe('play');
+    expect(t.ui.closeArcade).toHaveBeenCalled();
+    expect(t.touch.setVisible).toHaveBeenLastCalledWith(true);
   });
 });

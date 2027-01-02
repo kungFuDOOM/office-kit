@@ -5,7 +5,8 @@ import { demoStatus } from '../src/live/demo';
 import { buildCollision, footRect, isSolidTile, rectBlocked, rectsOverlap } from '../src/sim/collision';
 import { doorAt } from '../src/sim/doors';
 import { NPC_RANGE, OBJECT_RANGE } from '../src/sim/interaction';
-import type { HangoutDef, MapDef, Rect } from '../src/types';
+import { moveWithCollision } from '../src/sim/movement';
+import { tileCenter, type HangoutDef, type MapDef, type Rect } from '../src/types';
 import { idle, openOffice, statuses, working, world } from './liveSetup';
 
 const NOON = Date.parse('2026-01-15T12:00:00Z');
@@ -91,9 +92,15 @@ describe.each(outings.map((map) => [map.id, map] as const))('break spots in %s',
     const after = walkable(map, crowd);
     const taken = new Set(spots.map(({ x, y }) => `${x},${y}`));
     expect([...before].filter((tile) => !after.has(tile) && !taken.has(tile))).toEqual([]);
+    const collision = buildCollision(map, world.tiles);
+    // Half a step towards it, for a desk fills the tile in front of it.
+    const half = (step: number): number => Math.min(Math.max(step, -0.5), 0.5);
     const near = (x: number, y: number, range: number): boolean => [...after].some((tile) => {
       const [tx = 0, ty = 0] = tile.split(',').map(Number);
-      return Math.hypot(tx - x, ty - y) <= range;
+      const from = tileCenter(tx, ty);
+      const to = tileCenter(x, y);
+      const at = moveWithCollision(collision, from, half(to.x - from.x), half(to.y - from.y), crowd);
+      return Math.hypot(at.x - to.x, at.y - to.y) <= range;
     });
     for (const door of map.doors) expect([...after].some((tile) => {
       const [x = 0, y = 0] = tile.split(',').map(Number);

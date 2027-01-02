@@ -1,3 +1,5 @@
+import { addCabinets } from './arcade/cabinets';
+import type { GameId } from './arcade/types';
 import type { WhipSound } from './audio/whip';
 import type { ShareLevel } from './links/types';
 import { pickReaction, pickSwarmLine, slackHabits } from './content/reactions';
@@ -7,6 +9,7 @@ import type { TouchControls } from './input/touch';
 import { pickHangout } from './live/breaks';
 import { MAX_SWARM, type BotLive, type LiveBots } from './live/status';
 import { TaskLedger } from './live/tasks';
+import { actorPhase, type ActorPose } from './render/charAnim';
 import { BURST_TIME, PUFF_TIME } from './render/liveFx';
 import { SPARK_TIME, type Actor, type Effect, type Marker, type Renderer, type Spark } from './render/renderer';
 import type { OverlayName } from './render/whipArt';
@@ -77,7 +80,7 @@ const SHOWCASE_EVERY = 3.5;
 const SLACK_KINDS: readonly SlackKind[] = ['doze', 'phone', 'shuffle'];
 const SLACK_OVERLAY: Readonly<Record<SlackKind, OverlayName>> = { doze: 'zzz', phone: 'phone', shuffle: 'slacking' };
 
-type Mode = 'title' | 'play' | 'leaving' | 'dialogue' | 'directory' | 'laptop' | 'links';
+type Mode = 'title' | 'play' | 'leaving' | 'dialogue' | 'directory' | 'laptop' | 'links' | 'arcade';
 
 /** A coworker's body, mood, and whatever they are blurting out. */
 interface Bot {
@@ -119,6 +122,8 @@ interface Room {
   /** The bodies of the same coworkers, in the same order. */
   readonly npcs: NpcState[];
   laptops: LaptopSpot[];
+  /** Which objects are arcade cabinets, and their game. */
+  readonly cabinets: ReadonlyMap<string, GameId>;
   /** The things to look at, with the elevator when this room has one. */
   objects: ObjectDef[];
   /** Break spots, and the tiles around every desk. Nobody on a stroll rests there. */
@@ -277,7 +282,7 @@ export class Game {
     this.now = deps.now ?? Date.now;
     this.tasks = deps.tasks ?? new TaskLedger(null);
     for (const source of Object.values(world.maps)) {
-      const map = source;
+      const { map, games } = addCabinets(source);
       const elevator = deps.onElevator ? elevatorObject(map, world.tiles) : null;
       const room: Room = {
         map,
@@ -287,6 +292,7 @@ export class Game {
           return this.bots.map((bot) => bot.npc);
         },
         laptops: findLaptops(map),
+        cabinets: games,
         objects: elevator ? [...map.objects, elevator] : map.objects,
         reserved: [...map.npcs.flatMap(tilesAround), ...(map.hangouts ?? [])],
       };
@@ -373,6 +379,7 @@ export class Game {
       this.update(dt);
       left -= dt;
     }
+    if (this.mode === 'arcade') this.deps.ui.frameArcade(elapsed);
     this.draw();
   }
 
@@ -402,12 +409,21 @@ export class Game {
     this.deps.touch.setVisible(true);
   }
 
+  closeArcade(): void {
+    if (this.mode !== 'arcade') return;
+    this.mode = 'play';
+    this.deps.ui.closeArcade();
+    this.deps.input.clear();
+    this.deps.touch.setVisible(true);
+  }
+
   /** Puts everything away before the player leaves for another floor. */
   suspend(): void {
     if (this.mode === 'dialogue') this.closeDialogue();
     this.closeDirectory();
     this.closeLaptop();
     this.closeLinks();
+    this.closeArcade();
     this.clearEffects();
     this.setTarget(null);
     this.deps.ui.setPrompt(null);
@@ -536,6 +552,7 @@ export class Game {
     if (this.mode === 'dialogue') this.closeDialogue();
     if (this.mode === 'directory') this.closeDirectory();
     this.closeLaptop();
+    this.closeArcade();
     this.mode = 'play';
     this.exit = null;
     this.setFade(0);
@@ -701,7 +718,7 @@ export class Game {
     const { input } = this.deps;
     this.time += dt;
     this.player.animTime += dt;
-    // The office holds its breath behind the title screen, a dialogue, the directory or a laptop.
+    // The office holds its breath behind the title screen, a dialogue, the directory, a laptop or an arcade cabinet.
     if (this.mode === 'play' || this.mode === 'leaving') {
       if (this.mode === 'play') this.startErrands();
       this.updateBots(dt);
@@ -731,6 +748,10 @@ export class Game {
         return;
       case 'laptop':
         if (cancel || laptop) this.closeLaptop();
+        return;
+      case 'arcade':
+        // The cabinet reads its own keys.
+        if (cancel) this.closeArcade();
         return;
       case 'links':
         if (cancel) this.closeLinks();
@@ -772,7 +793,9 @@ export class Game {
     // One action per step, so no key press can both talk and whip.
     const free = this.whip.phase !== 'windup';
     // Coworkers sit right behind their laptops, so talking comes first and the laptop has a key of its own.
-    if (pressed.interact && this.target && free) this.talk(this.target);
+    const cabinet = this.cabinetGame(this.target);
+    if (pressed.interact && cabinet && free) this.openArcade(cabinet);
+    else if (pressed.interact && this.target && free) this.talk(this.target);
     else if ((pressed.laptop || pressed.interact) && this.laptop && free) this.openLaptop(this.laptop);
     else if (pressed.whip && !this.deps.remote) this.swing(prey);
     else if (pressed.directory) this.openDirectory();
@@ -1076,6 +1099,20 @@ export class Game {
     });
   }
 
+  private cabinetGame(target: Target | null): GameId | undefined {
+    return target?.kind === 'object' ? this.room.cabinets.get(target.id) : undefined;
+  }
+
+  private openArcade(game: GameId): void {
+    this.mode = 'arcade';
+    this.whip.cancel();
+    this.standStill();
+    this.setWhipHot(false);
+    this.setTarget(null);
+    this.deps.touch.setVisible(false);
+    this.deps.ui.openArcade(game);
+  }
+
   private openDirectory(): void {
     const { deps } = this;
     const maps = Object.values(deps.world.maps);
@@ -1159,9 +1196,10 @@ export class Game {
     }
     const name = target.kind === 'npc' ? staffInfo(target.id, this.npcDef(target.id)).name : target.name;
     const elevator = target.kind === 'object' && target.id === ELEVATOR_ID;
-    const action = target.kind === 'npc' ? `E  Talk to ${name}` : elevator ? 'E  Take the elevator' : `E  Look at ${name}`;
+    const verb = target.kind === 'npc' ? 'Talk to' : this.cabinetGame(target) ? 'Play' : 'Look at';
+    const action = elevator ? 'E  Take the elevator' : `E  ${verb} ${name}`;
     ui.setPrompt(action, laptopHint && `L  ${laptopHint}`, whipHint);
-    touch.setTalkEnabled(true, target.kind === 'npc' ? 'Talk' : elevator ? 'Ride' : 'Look');
+    touch.setTalkEnabled(true, elevator ? 'Ride' : verb.split(' ')[0]!);
   }
 
   private laptopName({ botId }: LaptopSpot): string {
@@ -1210,7 +1248,8 @@ export class Game {
   }
 
   private botActor(bot: Bot, paused: boolean): Actor {
-    const { npc, activity } = bot;
+    const { npc, activity, spot, errand } = bot;
+    const atWork = errand ? errand.phase === 'type' : bot.live?.status === 'working' && !spot;
     const actor: Actor = {
       id: npc.id,
       x: npc.x,
@@ -1221,9 +1260,9 @@ export class Game {
       animTime: paused ? this.time : npc.animTime,
       color: npc.def.color,
       overlay: overlayFor(bot),
+      pose: poseFor(bot, paused, atWork),
+      phase: actorPhase(npc.id),
     };
-    const { spot, errand } = bot;
-    const atWork = errand ? errand.phase === 'type' : bot.live?.status === 'working' && !spot;
     if (atWork) actor.work = { swarm: bot.live?.swarm ?? 0, busy: bot.busy > 0 };
     if (spot && !isSlack(spot.mood)) {
       actor.mood = { picture: spot.mood, phase: ((spot.x * 5 + spot.y * 3) % 11) / 11 };
@@ -1314,6 +1353,20 @@ function pastimeAt({ mood, wander }: HangoutDef): Pastime {
 }
 
 const sentence = (text: string): string => (/[.!?]$/.test(text) ? text : `${text}.`);
+
+function poseFor(bot: Bot, paused: boolean, atWork: boolean): ActorPose {
+  const { npc, activity, spot, errand } = bot;
+  if (npc.mode === 'talk') return 'talk';
+  if (errand?.phase === 'pop' || activity.mode === 'startled') return 'startled';
+  if (errand?.phase === 'walk' || activity.mode === 'hustling') return 'hustle';
+  if (activity.slack === 'doze' || spot?.mood === 'doze') return 'doze';
+  if (activity.slack === 'phone' || spot?.mood === 'phone') return 'phone';
+  if (activity.slack === 'shuffle' || spot?.mood === 'shuffle') return 'shuffle';
+  if (spot && (spot.mood === 'coffee' || spot.mood === 'snack')) return 'coffee';
+  if (npc.moving && !paused) return 'walk';
+  if (atWork || (activity.mode === 'working' && npc.def.behavior === 'desk' && !spot)) return 'work';
+  return 'idle';
+}
 
 function overlayFor({ npc, activity, errand }: Bot): OverlayName | null {
   if (npc.mode === 'talk') return null;
