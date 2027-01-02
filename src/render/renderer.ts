@@ -2,8 +2,24 @@ import type { CharacterDef, DoorDef, Facing, LinkedRoom, MapDef, PropPlacement, 
 import { CRACK_AT, SWING_TIME } from '../sim/whip';
 import { ELEVATOR } from '../world/elevator';
 import type { ImageMap } from './assets';
+import {
+  decorateFloorAO,
+  decorateFloorBase,
+  drawAmbientLife,
+  drawPropShadow,
+  drawRoomAtmosphere,
+  drawStaticFloorPropShadow,
+} from './atmosphere';
 import { placeBubble, type Rect } from './bubble';
 import { cameraAxis, pickScale, type View } from './camera';
+import {
+  drawActorLightingAccent,
+  drawActorShadowDynamic,
+  FootstepDust,
+  sampleActorAnim,
+  type ActorAnimSample,
+  type ActorPose,
+} from './charAnim';
 import {
   drawBurst,
   drawMood,
@@ -14,11 +30,10 @@ import {
   type MoodPicture,
   type Pen,
 } from './liveFx';
+import { decorateRoomFloor, decorateRoomFloorOverlays } from './roomDecor';
 import { swingFrame, type OverlayName, type SheetDef, type WhipArt } from './whipArt';
 
 const BACKDROP = '#1b1410';
-const WALK_FPS = 8;
-const IDLE_FPS = 2;
 const DOOR_LABEL_RANGE = 3.2;
 const OVERLAY_FPS = 3;
 /** Height, in art pixels, kept free for the picture above a head. */
@@ -60,6 +75,10 @@ export interface Actor {
   work?: { swarm: number; busy: boolean } | null;
   /** Set for someone on a break, with a number from 0 to 1 that keeps the pictures of a crowd out of step. */
   mood?: { picture: MoodPicture; phase: number } | null;
+  /** What the body is up to, for its small movements. */
+  pose?: ActorPose;
+  /** From 0 to 1, so that a crowd does not move in step. */
+  phase?: number;
   /** The name plate on the desk and the status above the head. Only on linked floors. */
   plate?: { name: string; working: boolean; swarm: number } | null;
 }
@@ -130,7 +149,15 @@ export interface Scene {
 
 type StatusBox = Rect & { text: string; working: boolean };
 
-type Drawable = { y: number; order: number; prop?: PropPlacement; laptop?: DeskLaptop; actor?: Actor; plate?: Actor };
+type Drawable = {
+  y: number;
+  order: number;
+  prop?: PropPlacement;
+  laptop?: DeskLaptop;
+  actor?: Actor;
+  sample?: ActorAnimSample;
+  plate?: Actor;
+};
 
 export class Renderer {
   private readonly ctx: CanvasRenderingContext2D;
@@ -141,6 +168,7 @@ export class Renderer {
   /** The size of names and statuses on a linked floor, 1 being full. */
   private labels = 1;
   private readonly floors = new WeakMap<MapDef, HTMLCanvasElement>();
+  private readonly dust = new FootstepDust();
   private whipArt: WhipArt | null = null;
   private reducedMotion = false;
   private hud: () => readonly Rect[] = () => [];
@@ -242,29 +270,63 @@ export class Renderer {
     const statuses = scene.actors.flatMap((actor) => (actor.plate ? [this.statusBox(actor, actor.plate)] : []));
     const sign = map.linked ? this.drawSign(map.linked.sign, statuses, map.linked.fit?.top ?? 0) : null;
 
+    this.dust.updateAndDraw(
+      ctx,
+      map.id,
+      scene.actors,
+      player,
+      (x, y) => this.toScreen(x, y),
+      view.scale,
+      scene.time,
+      this.reducedMotion,
+    );
+
+    const sampleOf = (actor: Actor): ActorAnimSample =>
+      sampleActorAnim(actor, this.world.characters[actor.id], scene.time, this.reducedMotion);
     const drawables: Drawable[] = [];
     for (const prop of map.props) if (prop.layer === 'sorted') drawables.push({ y: prop.y, order: 0, prop });
     for (const laptop of scene.laptops) drawables.push({ y: laptop.y, order: 1, laptop });
     for (const actor of scene.actors) {
-      drawables.push({ y: actor.y, order: 2, actor });
+      drawables.push({ y: actor.y, order: 2, actor, sample: sampleOf(actor) });
       // A plate hangs on the desk in front, so whoever walks past that desk goes over it.
       if (actor.plate) drawables.push({ y: actor.y + 1.05, order: 1, plate: actor });
     }
-    drawables.push({ y: player.y, order: 3, actor: player });
+    drawables.push({ y: player.y, order: 3, actor: player, sample: sampleOf(player) });
     drawables.sort((a, b) => a.y - b.y || a.order - b.order);
-    for (const item of drawables) if (item.actor) this.drawShadow(item.actor);
+    for (const item of drawables) {
+      if (item.prop) {
+        const def = this.world.props[item.prop.type];
+        if (def) drawPropShadow(ctx, item.prop, def, this.toScreen(item.prop.x, item.prop.y), view.scale, view.width, view.height);
+      } else if (item.actor && item.sample) this.drawShadow(item.actor, item.sample);
+    }
     for (const item of drawables) {
       if (item.prop) this.drawProp(item.prop);
       else if (item.laptop) this.drawLaptop(item.laptop);
       else if (item.plate?.plate) this.drawPlate(item.plate, item.plate.plate);
-      else if (item.actor === player && scene.swing !== null) this.drawSwing(player, scene.swing);
-      else if (item.actor) {
+      else if (item.actor === player && scene.swing !== null && item.sample) this.drawSwing(player, scene.swing, item.sample, map.id);
+      else if (item.actor && item.sample) {
         const { work } = item.actor;
         if (work) drawSwarm(this.penAt(item.actor, scene.time), work.swarm, work.busy, false);
-        this.drawActor(item.actor);
+        this.drawActor(item.actor, item.sample, map.id);
       }
     }
     for (const prop of map.props) if (prop.layer === 'above') this.drawProp(prop);
+
+    const atmosphere = {
+      ctx,
+      map,
+      world: this.world,
+      laptops: scene.laptops,
+      camX: this.camX,
+      camY: this.camY,
+      width: view.width,
+      height: view.height,
+      scale: view.scale,
+      time: scene.time,
+      reducedMotion: this.reducedMotion,
+    };
+    drawAmbientLife(atmosphere);
+    drawRoomAtmosphere(atmosphere);
 
     if (map.lighting && map.lighting.alpha > 0) {
       ctx.globalAlpha = Math.min(map.lighting.alpha, 1);
@@ -301,8 +363,8 @@ export class Renderer {
     const ctx = canvas.getContext('2d');
     if (!ctx) return canvas;
     ctx.imageSmoothingEnabled = false;
-    for (const rows of [map.ground, map.overlay]) {
-      if (!rows) continue;
+    const drawLayer = (rows: readonly string[] | null): void => {
+      if (!rows) return;
       for (let y = 0; y < map.height; y++) {
         for (let x = 0; x < map.width; x++) {
           const char = rows[y]?.[x] ?? ' ';
@@ -317,16 +379,23 @@ export class Renderer {
           }
         }
       }
-    }
+    };
+    drawLayer(map.ground);
+    decorateFloorBase(ctx, map, this.world);
+    drawLayer(map.overlay);
+    decorateFloorAO(ctx, map, this.world);
+    decorateRoomFloor(ctx, map, this.world);
     for (const prop of map.props) {
       if (prop.layer !== 'floor') continue;
       const def = this.world.props[prop.type];
       const image = def && this.images.get(def.image);
       if (!def || !image) continue;
+      drawStaticFloorPropShadow(ctx, prop, def, size);
       const left = Math.round(prop.x * size - def.anchorX);
       const top = Math.round(prop.y * size - def.anchorY);
       ctx.drawImage(image, left, top, def.width, def.height);
     }
+    decorateRoomFloorOverlays(ctx, map, this.world);
     this.floors.set(map, canvas);
     return canvas;
   }
@@ -531,22 +600,18 @@ export class Renderer {
     box(-9, -3, 18, 2, '#94a3b8');
   }
 
-  private drawShadow(actor: Actor): void {
-    const { ctx } = this;
-    const { scale } = this.view;
-    const at = this.toScreen(actor.x, actor.y);
-    ctx.fillStyle = 'rgba(30, 16, 8, 0.2)';
-    ctx.beginPath();
-    ctx.ellipse(at.x, at.y, 10 * scale, 4 * scale, 0, 0, Math.PI * 2);
-    ctx.fill();
+  private drawShadow(actor: Actor, sample: ActorAnimSample): void {
+    drawActorShadowDynamic(this.ctx, this.toScreen(actor.x, actor.y), this.view.scale, sample);
   }
 
-  private drawActor(actor: Actor): void {
+  private drawActor(actor: Actor, sample: ActorAnimSample, mapId: string): void {
     const { ctx } = this;
     const { scale } = this.view;
     const at = this.toScreen(actor.x, actor.y);
-    at.x += Math.round((actor.shake ?? 0) * scale);
-    at.y -= Math.round((actor.lift ?? 0) * scale);
+    const shake = this.reducedMotion ? 0 : (actor.shake ?? 0);
+    const lift = this.reducedMotion ? 0 : (actor.lift ?? 0);
+    at.x += Math.round((shake + sample.offsetX) * scale);
+    at.y += Math.round((-lift + sample.offsetY) * scale);
     const def: CharacterDef | undefined = this.world.characters[actor.id];
     const sheet = def && this.images.get(def.sheet);
     if (!def || !sheet) {
@@ -554,22 +619,23 @@ export class Renderer {
       ctx.fillRect(at.x - 8 * scale, at.y - 20 * scale, 16 * scale, 20 * scale);
       ctx.fillStyle = '#f2c9a0';
       ctx.fillRect(at.x - 10 * scale, at.y - 38 * scale, 20 * scale, 18 * scale);
+      drawActorLightingAccent(ctx, actor, at, scale, sample, mapId);
       return;
     }
     const frames = def.animations[actor.moving ? 'walk' : 'idle'][actor.facing];
-    const fps = actor.moving ? WALK_FPS : IDLE_FPS;
-    const frame = frames[Math.floor(actor.animTime * fps) % Math.max(frames.length, 1)] ?? [0, 0];
+    const frame = frames[sample.frameIndex % Math.max(frames.length, 1)] ?? [0, 0];
     ctx.drawImage(
       sheet,
       frame[0] * def.frameWidth,
       frame[1] * def.frameHeight,
       def.frameWidth,
       def.frameHeight,
-      at.x - Math.round(def.anchorX * scale),
-      at.y - Math.round(def.anchorY * scale),
-      def.frameWidth * scale,
-      def.frameHeight * scale,
+      at.x - Math.round(def.anchorX * scale * sample.scaleX),
+      at.y - Math.round(def.anchorY * scale * sample.scaleY),
+      Math.round(def.frameWidth * scale * sample.scaleX),
+      Math.round(def.frameHeight * scale * sample.scaleY),
     );
+    drawActorLightingAccent(ctx, actor, at, scale, sample, mapId);
   }
 
   private drawFrame(def: SheetDef, frame: readonly [number, number] | undefined, at: Vec2): boolean {
@@ -590,7 +656,7 @@ export class Renderer {
     return true;
   }
 
-  private drawSwing(player: Actor, time: number): void {
+  private drawSwing(player: Actor, time: number, sample: ActorAnimSample, mapId: string): void {
     const art = this.whipArt?.player;
     const at = this.toScreen(player.x, player.y);
     if (art) {
@@ -598,9 +664,9 @@ export class Renderer {
       const index = swingFrame(frames.length, art.crackFrame, time, CRACK_AT, SWING_TIME);
       if (this.drawFrame(art, frames[index], at)) return;
     }
-    if (player.facing !== 'up') this.drawActor(player);
+    if (player.facing !== 'up') this.drawActor(player, sample, mapId);
     this.drawLash(player.facing, time, at);
-    if (player.facing === 'up') this.drawActor(player);
+    if (player.facing === 'up') this.drawActor(player, sample, mapId);
   }
 
   /** A plain curve, curled up behind the shoulder until the crack. */

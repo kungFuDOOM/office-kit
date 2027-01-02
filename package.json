@@ -1,7 +1,7 @@
 {
   "name": "office",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.2.0",
   "description": "A cozy top-down office game for the browser.",
   "type": "module",
   "engines": {

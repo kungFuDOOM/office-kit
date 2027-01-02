@@ -1,3 +1,5 @@
+import type { GameId } from '../arcade/types';
+import { ArcadeView } from './arcade';
 import { applyPanelArt, cssUrl, loadImage } from './art';
 import { PARCHMENT, readableOn, type Rgb } from './color';
 import { DirectoryView } from './directory';
@@ -55,6 +57,7 @@ export interface UICallbacks {
   onCloseDirectory(): void;
   onResetProgress(): void;
   onCloseLaptop(): void;
+  onCloseArcade(): void;
   onToggleLinks?(): void;
   onHomeFloor?(): void;
 }
@@ -134,6 +137,7 @@ export class GameUI {
 
   private readonly directory: DirectoryView;
   private readonly laptop: LaptopView;
+  private readonly arcade: ArcadeView;
   private links: LinksView | null = null;
   private readonly floorsButton: HTMLButtonElement;
   private readonly floorBar = el('div', 'floor-bar');
@@ -190,6 +194,7 @@ export class GameUI {
       () => cb.onResetProgress(),
     );
     this.laptop = new LaptopView(root, () => cb.onCloseLaptop(), loadActivity, loadHistory);
+    this.arcade = new ArcadeView(root, () => cb.onCloseArcade());
     this.buildTitle();
     this.setProgress(0, 0);
     blockPageGestures();
@@ -386,6 +391,22 @@ export class GameUI {
 
   closeLaptop(): void {
     this.laptop.close();
+  }
+
+  openArcade(game: GameId): void {
+    this.arcade.open(game);
+  }
+
+  closeArcade(): void {
+    this.arcade.close();
+  }
+
+  frameArcade(elapsed: number): void {
+    this.arcade.frame(elapsed);
+  }
+
+  setReducedMotion(reduced: boolean): void {
+    this.arcade.setReducedMotion(reduced);
   }
 
   setupLinks(handlers: LinksHandlers): void {

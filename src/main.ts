@@ -45,6 +45,7 @@ async function boot(): Promise<void> {
     onCloseDirectory: () => active()?.closeDirectory(),
     onResetProgress: () => active()?.resetProgress(),
     onCloseLaptop: () => active()?.closeLaptop(),
+    onCloseArcade: () => active()?.closeArcade(),
     onToggleLinks: () => active()?.openLinks(),
     onHomeFloor: () => floors?.home(),
   }, createActivityLoader(), createHistoryLoader(), { name: CONFIG.officeName, coworkers: CONFIG.coworkers.length });
@@ -82,8 +83,12 @@ async function boot(): Promise<void> {
     renderer.setWhipArt(whipArt);
     renderer.setHud(() => ui.hudBoxes());
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    renderer.setReducedMotion(motion.matches);
-    motion.addEventListener('change', () => renderer.setReducedMotion(motion.matches));
+    const applyMotion = (): void => {
+      renderer.setReducedMotion(motion.matches);
+      ui.setReducedMotion(motion.matches);
+    };
+    applyMotion();
+    motion.addEventListener('change', applyMotion);
     const resize = (): void => {
       const box = canvas.getBoundingClientRect();
       renderer.resize(box.width, box.height, window.devicePixelRatio);
