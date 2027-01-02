@@ -2304,9 +2304,9 @@ button.history-open:focus-visible,
   display: none;
   align-items: flex-start;
   gap: 4px;
-  width: min(270px, calc(100% - 180px - var(--safe-left) - var(--safe-right)));
+  width: min(380px, calc(100% - 180px - var(--safe-left) - var(--safe-right)));
   min-width: 190px;
-  padding: 6px 2px 6px 10px;
+  padding: 6px 2px 8px 10px;
   border: 3px solid var(--wood-dark);
   background: var(--paper);
   box-shadow: 0 4px 0 var(--shadow);
@@ -2320,9 +2320,46 @@ button.history-open:focus-visible,
   display: flex;
 }
 
-.update-note span {
+.update-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  padding: 4px 0 2px;
+}
+
+.update-text {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.update-line {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 5px 6px;
+  border: 2px solid var(--wood);
+  background: #fffdf5;
+  color: var(--ink);
+  font: 700 12px/1.35 var(--head-font);
+  overflow-wrap: break-word;
+  cursor: text;
+  -webkit-touch-callout: default;
+  -webkit-user-select: all;
+  user-select: all;
+}
+
+.update-copy {
+  min-width: 96px;
+  min-height: 44px;
+}
+
+.update-copy:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
 }
 
 .update-close {
@@ -2359,7 +2396,7 @@ button.history-open:focus-visible,
 @media (max-width: 560px) and (orientation: portrait) and (pointer: coarse) {
   .is-playing .update-note {
     top: calc(var(--safe-top) + var(--gap) + 112px);
-    width: min(340px, calc(100% - 2 * var(--gap)));
+    width: min(358px, calc(100% - 2 * var(--gap)));
   }
 }
 

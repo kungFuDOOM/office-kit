@@ -8,6 +8,7 @@ import type { HistoryLoader } from '../laptop/history';
 import type { ActivityLoader } from '../laptop/load';
 import type { Rect } from '../render/bubble';
 import type { TaskListLoader } from '../live/ownerTasks';
+import { copyText, UPDATE_LINE } from '../update/copy';
 import { TaskBox } from './taskBox';
 
 /** What a coworker is really doing. Only there with live status. */
@@ -76,8 +77,19 @@ export interface OfficeInfo {
 const CHARS_PER_SECOND = 70;
 const BANNER_MS = 2000;
 const TOAST_MS = 2600;
+const COPIED_MS = 2000;
 /** Everything that can sit on top of the game while walking around, touch controls included. */
 const HUD = '.chip, .floors-button, .floor-bar, .output, .banner, .prompt, .toast, .rotate-hint, .update-note, .stick, .whip, .talk, .laptop-button';
+
+/** The copy line, with wrap points after slashes so the URL stays readable. */
+function updateLine(): HTMLElement {
+  const line = el('code', 'update-line');
+  for (const part of UPDATE_LINE.split(/(?<=\/)/)) {
+    line.append(part);
+    if (part.endsWith('/')) line.append(el('wbr'));
+  }
+  return line;
+}
 
 function keyHint(key: string, label: string): HTMLElement {
   const hint = el('span', 'key-hint');
@@ -97,9 +109,9 @@ function setupNote(): HTMLElement {
 
 /** Browser gestures that would zoom, select or pop a menu over the game. */
 function blockPageGestures(): void {
-  // Text fields keep their menu, so a code can be pasted with the mouse or a long press.
+  // Text fields and the update line keep their menu, so a code or the update line can be copied with a long press.
   const prevent = (e: Event): void => {
-    if (!(e.target as Element | null)?.closest?.('input, textarea')) e.preventDefault();
+    if (!(e.target as Element | null)?.closest?.('input, textarea, .update-line')) e.preventDefault();
   };
   for (const type of ['gesturestart', 'gesturechange', 'dblclick', 'contextmenu', 'dragstart']) {
     document.addEventListener(type, prevent, { passive: false });
@@ -142,8 +154,11 @@ export class GameUI {
 
   private readonly taskButton: HTMLButtonElement;
   private readonly updateNote = el('div', 'update-note');
-  private readonly updateText = el('span');
+  private readonly updateText = el('span', 'update-text');
+  private readonly updateLine = updateLine();
+  private readonly updateCopy: HTMLButtonElement;
   private updateVersion = '';
+  private copyTimer = 0;
 
   private readonly directory: DirectoryView;
   private readonly taskBox: TaskBox;
@@ -205,7 +220,14 @@ export class GameUI {
       this.setUpdate(null);
     });
     dismiss.setAttribute('aria-label', 'Dismiss the update note');
-    this.updateNote.append(this.updateText, dismiss);
+    this.updateCopy = button('btn btn-small update-copy', 'Copy', () => {
+      this.updateCopy.blur();
+      void this.copyUpdateLine();
+    });
+    this.updateCopy.setAttribute('aria-label', 'Copy the update line');
+    const body = el('div', 'update-body');
+    body.append(this.updateText, this.updateLine, this.updateCopy);
+    this.updateNote.append(body, dismiss);
     this.updateNote.setAttribute('role', 'status');
     this.updateNote.hidden = true;
 
@@ -418,9 +440,21 @@ export class GameUI {
   setUpdate(version: string | null): void {
     this.updateVersion = version ?? '';
     this.updateNote.hidden = version === null;
-    this.updateText.textContent = version
-      ? `Office update available: ${version}. Tell your bot: Update my Office from kungFuDOOM/office-kit`
-      : '';
+    this.updateText.textContent = version ? `Office update available: ${version}` : '';
+    if (version === null) this.resetCopyButton();
+  }
+
+  private async copyUpdateLine(): Promise<void> {
+    if (!(await copyText(UPDATE_LINE))) return;
+    this.updateCopy.textContent = 'Copied!';
+    window.clearTimeout(this.copyTimer);
+    this.copyTimer = window.setTimeout(() => this.resetCopyButton(), COPIED_MS);
+  }
+
+  private resetCopyButton(): void {
+    window.clearTimeout(this.copyTimer);
+    this.copyTimer = 0;
+    this.updateCopy.textContent = 'Copy';
   }
 
   openDirectory(entries: DirectoryEntry[], rooms: DirectoryRoom[]): void {
